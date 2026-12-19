@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'/>
+<meta name='viewport' content='width=device-width, initial-scale=1'/>
+<title>Assay check report: Synthetic Swiss register extract</title>
+<link rel='preconnect' href='https://fonts.googleapis'/>
+<link href='https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap' rel='stylesheet'/>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #FAF9F5; color: #0F1A16;
+         font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; line-height: 1.5; }
+  .layout { display: flex; min-height: 100vh; }
+  nav { flex: 0 0 220px; background: #0F1A16; color: #F5F2EA; padding: 28px 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: 'Fraunces', Georgia, serif;
+           font-size: 18px; letter-spacing: 0.22em; font-weight: 500; }
+  .brand svg { flex: none; }
+  .navlinks { margin-top: 30px; display: flex; flex-direction: column; gap: 4px; }
+  .navlinks a { color: #C9D2CC; font-size: 14px; padding: 10px 12px; border-radius: 8px; text-decoration: none; }
+  .navlinks a.active { background: rgba(124,196,240,0.16); color: #F5F2EA; font-weight: 600;
+                        border-left: 3px solid #7CC4F0; }
+  main { flex: 1; min-width: 0; padding: 36px 40px 64px; max-width: 1080px; }
+  .breadcrumb { font-size: 13px; color: #4F5A54; }
+  .breadcrumb code { font-family: 'JetBrains Mono', monospace; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+          text-transform: uppercase; padding: 5px 10px; border-radius: 999px; margin-top: 14px; }
+  h1 { margin: 12px 0 0; font-family: 'Fraunces', Georgia, serif; font-weight: 400;
+       font-size: 38px; line-height: 1.1; }
+  .why { margin: 10px 0 0; font-size: 16px; color: #4F5A54; max-width: 640px; }
+  .headline-row { display: flex; gap: 24px; flex-wrap: wrap; align-items: center;
+                  justify-content: space-between; }
+  .scorebox { display: flex; align-items: center; gap: 14px; background: #FBF9F4;
+              border: 1px solid #DDD6C5; border-radius: 14px; padding: 14px 20px; }
+  .scorebox .n { font-family: 'Fraunces', Georgia, serif; font-size: 48px; line-height: 1;
+                 color: #2B7BB0; }
+  .scorebox .lbl { font-size: 13px; line-height: 1.35; color: #4F5A54; }
+  .actions { margin-top: 14px; font-size: 14px; }
+  .actions strong { color: #2B7BB0; }
+  .dl-btn { display: inline-block; margin-top: 10px; margin-right: 8px; background: #0F1A16;
+            color: #F5F2EA; text-decoration: none; padding: 9px 16px; border-radius: 8px;
+            font-size: 13.5px; font-weight: 600; }
+  .dl-btn.json { background: #7CC4F0; color: #0F1A16; }
+  .section-label { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.12em;
+                   color: #8A6420; text-transform: uppercase; margin: 30px 0 10px; }
+  .card { background: #FBF9F4; border: 1px solid #DDD6C5; border-radius: 14px; padding: 20px 24px;
+          margin-bottom: 20px; }
+  .card h2 { margin: 0 0 12px; font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: 20px; }
+  .doc-evidence { margin-bottom: 18px; }
+  .evidence-label { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em;
+                    color: #8A6420; text-transform: uppercase; margin-bottom: 8px; }
+  .doc-frame { position: relative; background: #fff; border: 1px solid #DDD6C5; border-radius: 6px;
+               box-shadow: 0 8px 24px rgba(15,26,22,0.08); padding: 14px; display: inline-block; max-width: 100%; }
+  .doc-frame img { max-width: 560px; width: 100%; display: block; }
+  .doc-flag { position: absolute; top: 10px; right: 10px; background: #B3402A; color: #fff;
+              font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 4px; }
+  .evidence-cap { font-size: 12px; color: #4F5A54; margin-top: 6px; max-width: 560px; }
+  .thumb-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .page-thumb { max-width: 160px; border: 1px solid #DDD6C5; border-radius: 6px;
+                box-shadow: 0 4px 12px rgba(15,26,22,0.08); }
+  .finding { display: flex; gap: 14px; align-items: flex-start; padding: 16px 0;
+             border-bottom: 1px solid #E4DECF; }
+  .finding:last-child { border-bottom: 0; }
+  .finding-icon { flex: none; width: 26px; height: 26px; border-radius: 50%; display: flex;
+                  align-items: center; justify-content: center; font-size: 14px; color: #fff; font-weight: 700; }
+  .finding-fail .finding-icon { background: #B3402A; }
+  .finding-warn .finding-icon { background: #8A5A00; }
+  .finding-pass .finding-icon { background: #2B7BB0; }
+  .finding-info .finding-icon { background: #5B6470; }
+  .finding-body { min-width: 0; }
+  .finding-title { font-size: 16px; font-weight: 600; }
+  .finding-state { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+                   padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: 2px; }
+  .state-fail { background: #F6DDD7; color: #8A2C1C; }
+  .state-warn { background: #F3E3B8; color: #6B4500; }
+  .state-pass { background: #D9EDF9; color: #174F78; }
+  .state-info { background: #E4E7EA; color: #3D4650; }
+  .finding-what { margin-top: 4px; font-size: 15px; }
+  .finding-why { margin-top: 4px; font-size: 14px; color: #4F5A54; }
+  .finding-meta { margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+                  color: #4F5A54; display: flex; gap: 16px; flex-wrap: wrap; }
+  .finding-resolution { margin-top: 6px; font-size: 13.5px; }
+  .finding-ev-img { margin-top: 8px; max-width: 320px; border: 1px solid #DDD6C5; border-radius: 6px; display: block; }
+  .finding-ev-raw { margin-top: 8px; }
+  .finding-ev-raw code { font-family: 'JetBrains Mono', monospace; font-size: 12px;
+                         background: #F1EDE2; padding: 2px 6px; border-radius: 4px; word-break: break-all; }
+  .ev-key { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
+            color: #4F5A54; }
+  .ev-note { font-size: 12px; color: #4F5A54; margin-top: 4px; }
+  details.more summary { cursor: pointer; font-size: 14px; font-weight: 600; color: #2B7BB0;
+                         padding: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+       color: #4F5A54; padding: 6px 8px; border-bottom: 1px solid #DDD6C5; }
+  td { padding: 8px; border-bottom: 1px solid #EAE5D8; vertical-align: top; }
+  .state { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+           letter-spacing: 0.04em; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .state-ran, .state-match { background: #D9EDF9; color: #174F78; }
+  .state-couldnt { background: #E4E7EA; color: #3D4650; border: 1px dashed #9AA3AD; }
+  .state-mismatch { background: #F6DDD7; color: #8A2C1C; }
+  .state-notfound { background: #F3E3B8; color: #6B4500; }
+  .state-possible { background: #F3E3B8; color: #6B4500; }
+  .cov-detail, .cv-detail { color: #4F5A54; font-size: 12.5px; }
+  .cv-claimed { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .sha code { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; word-break: break-all; }
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .biz-block { background: #fff; border: 1px solid #E4DECF; border-radius: 10px; padding: 12px 14px; }
+  .biz-title { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; letter-spacing: 0.1em;
+               text-transform: uppercase; color: #8A6420; margin-bottom: 6px; }
+  .biz-detail { font-size: 13.5px; margin-top: 4px; }
+  .biz-detail.muted, .muted { color: #4F5A54; font-size: 12.5px; }
+  .biz-state { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+               padding: 2px 9px; border-radius: 999px; }
+  ul.fuzzy { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+  .ai-body { background: #F0F8FD; border: 1px solid #D7E6F2; border-left: 3px solid #7CC4F0;
+             border-radius: 6px; padding: 14px 16px; font-size: 14px; margin-top: 8px; }
+  .decision { margin-top: 28px; background: #0F1A16; border-radius: 16px; padding: 22px 26px;
+              display: flex; gap: 20px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .decision-title { font-size: 17px; font-weight: 600; color: #F5F2EA; }
+  .decision-sub { margin-top: 4px; font-size: 13.5px; color: #A9B5AE; }
+  .decision-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .decision button { font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+                     background: transparent; color: #F5F2EA; border: 1.5px solid rgba(255,255,255,0.35);
+                     border-radius: 8px; padding: 12px 22px; min-height: 44px; }
+  .decision button.gold { background: #C9A24B; color: #0F1A16; border-color: #C9A24B; }
+  .decision button.reject { color: #F4A593; border-color: rgba(240,138,116,0.5); }
+  .decision-status { width: 100%; font-size: 13px; color: #A9B5AE; }
+  footer { margin-top: 26px; font-size: 13px; color: #4F5A54;
+           border-top: 1px solid #DDD6C5; padding-top: 14px; max-width: 760px; }
+  @media (max-width: 820px) { nav { display: none; } main { padding: 24px 18px 48px; }
+    .biz-grid { grid-template-columns: 1fr; } }
+  @media print { nav { display: none; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<div class='layout'>
+  <nav aria-label='Main'>
+    <div class='brand'>
+      <svg width='24' height='24' viewBox='0 0 32 32' fill='none' aria-hidden='true'>
+        <path d='M16 2L30 16L16 30L2 16Z' stroke='#7CC4F0' stroke-width='2' stroke-linejoin='round'/>
+        <path d='M10 16.5L14.5 21L22.5 11.5' stroke='#7CC4F0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/>
+      </svg>
+      ASSAY
+    </div>
+    <div class='navlinks'>
+      <a class='active' href='/'>Checks</a>
+      <a href='/api/cases'>Businesses</a>
+      <a href='/api/cases'>Documents</a>
+      <a href='/api/cases'>Audit log</a>
+      <a href='/'>Settings</a>
+    </div>
+  </nav>
+  <main>
+    <div class='breadcrumb'>Checks / <code>Synthetic Swiss register extract</code></div>
+    <div class='headline-row'>
+      <div>
+        <span class='chip' style='background:#D9EDF9;color:#174F78'>Low risk</span>
+        <h1>No red flags found</h1>
+        <p class='why'>Every check that could run came back clean or informational. This is not proof of authenticity, only that nothing here looks off.</p>
+        <div class='actions'>Recommended action: <strong>Approve</strong>
+          &nbsp;&middot;&nbsp; <span class='muted'>0 failing checks, 0 warnings across 1 file(s)</span></div>
+        <a class='dl-btn' href='/report/pdf/r5c9c7da2ec2'>&#8681;&nbsp; Download PDF report</a>
+        <a class='dl-btn json' href='/report/json/r5c9c7da2ec2'>&#8681;&nbsp; JSON</a>
+      </div>
+      <div class='scorebox'>
+        <span class='n'>0</span>
+        <span class='lbl'>out of 100<br/>risk score</span>
+      </div>
+    </div>
+
+    <div class='section-label'>Document &middot; flagged areas marked</div>
+    <div class='doc-evidence'><div class='evidence-label'>Document preview</div><div class='doc-frame'><img src='data:image/png;base64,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QItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAP5L+f/nzWPhKBWOgQAAAABJRU5ErkJggg==' alt='document'/><span class='doc-flag'>Document preview</span></div><div class='evidence-cap'>Rendered page of the submitted document.</div></div>
+
+    <div class='section-label'>Coverage &middot; what ran and what could not</div>
+    <div class='card'><table class='coverage'><thead><tr><th>Layer</th><th>Status</th><th>Detail</th></tr></thead><tbody><tr><td>File integrity and metadata forensics</td><td><span class='state state-ran'>ran</span></td><td class='cov-detail'>1 file(s) hashed and type-checked.</td></tr><tr><td>PDF structure forensics</td><td><span class='state state-ran'>ran</span></td><td class='cov-detail'>Byte structure, revisions and metadata checked.</td></tr><tr><td>Pixel tamper forensics (ELA, noise)</td><td><span class='state state-couldnt'>couldn't check</span></td><td class='cov-detail'>Error Level Analysis needs a JPEG or PNG original; this batch has none.</td></tr><tr><td>Text extraction (OCR or embedded text)</td><td><span class='state state-ran'>ran</span></td><td class='cov-detail'>Text was extracted from the documents and fed to the validators.</td></tr><tr><td>Content validators (IBAN, MRZ, dates, arithmetic)</td><td><span class='state state-ran'>ran</span></td><td class='cov-detail'>Checksum and consistency validators ran on the extracted text.</td></tr><tr><td>Jurisdiction detection</td><td><span class='state state-ran'>ran</span></td><td class='cov-detail'>Detected Switzerland (high confidence) from the document text: Swiss UID (CHE-xxx.xxx.xxx) format; &#x27;Zefix&#x27; / &#x27;SHAB&#x27; / &#x27;SOGC&#x27; / &#x27;Handelsregister&#x27; reference; &#x27;Switzerland&#x27; wording (Schweiz / Suisse / Svizzera); CHF / Swiss franc currency wording; &#x27;company register&#x27; / &#x27;commercial register&#x27; wording; Swiss company suffix (AG, GmbH, SA, Sàrl, SCA).</td></tr><tr><td>Cross-file consistency</td><td><span class='state state-couldnt'>couldn't check</span></td><td class='cov-detail'>Only one file, nothing to compare.</td></tr><tr><td>Online registry checks</td><td><span class='state state-ran'>ran</span></td><td class='cov-detail'>GLEIF LEI, VIES VAT and OFAC SDN were queried. Companies House was skipped: the document is a Switzerland record and the UK register is the wrong authority for it. The matching regional register (Zefix (Swiss commercial register)) was run for this document; its finding states the outcome.</td></tr><tr><td>Sanctions screening</td><td><span class='state state-ran'>ran</span></td><td class='cov-detail'>Names screened against the cached OFAC SDN list.</td></tr><tr><td>AI analyst</td><td><span class='state state-couldnt'>couldn't check</span></td><td class='cov-detail'>No AI analyst opinion is attached to this case.</td></tr><tr><td>Adverse media</td><td><span class='state state-couldnt'>couldn't check</span></td><td class='cov-detail'>No adverse media source is configured for this tool.</td></tr></tbody></table></div>
+
+    <div class='section-label'>Top findings</div>
+    <div class='card'><div class='muted'>No fail or warn findings. Every check that could run came back clean or informational.</div></div>
+
+    <div class='section-label'>All findings, worst first</div>
+    <div class='card'>
+      <details class='more' open>
+        <summary>8 more findings</summary>
+        
+    <div class='finding finding-info'>
+      <div class='finding-icon'>&#8505;</div>
+      <div class='finding-body'>
+        <div class='finding-title'>Audit hash
+          <span class='finding-state state-info'>info</span></div>
+        <div class='finding-what'>SHA-256 a5590e13a80ed16f56eb6cce37a7fe6d...</div>
+        <div class='finding-why'>The file&#x27;s SHA-256 is recorded so the exact bytes reviewed can be re-verified later.</div>
+        
+        <div class='finding-meta'>
+          <span>source: SHA-256 of the stored file</span>
+          <span>confidence: high</span>
+          <span>2026-12-19 17:22:25 UTC</span>
+        </div>
+        <div class='finding-resolution'><strong>What would resolve it:</strong>
+          No action needed.</div>
+      </div>
+    </div>
+    <div class='finding finding-info'>
+      <div class='finding-icon'>&#8505;</div>
+      <div class='finding-body'>
+        <div class='finding-title'>Authoring software
+          <span class='finding-state state-info'>info</span></div>
+        <div class='finding-what'>PDF Producer is ReportLab, not an editor.</div>
+        <div class='finding-why'>The file&#x27;s metadata names the software that produced it. The check categorises what it finds: a genuine image, PDF or design editor is a strong signal of editing, an office suite is moderate context, and a system export or library is weak context and is not called an editor. The finding names the specific tool and how strongly it weighs.</div>
+        <img class='finding-ev-img' src='data:image/png;base64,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QItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAP5L+f/nzWPhKBWOgQAAAABJRU5ErkJggg==' alt='evidence'/><div class='ev-note'>Rendered first page of the document</div>
+        <div class='finding-meta'>
+          <span>source: PDF Producer / Creator metadata</span>
+          <span>confidence: high</span>
+          <span>2026-12-19 17:22:25 UTC</span>
+        </div>
+        <div class='finding-resolution'><strong>What would resolve it:</strong>
+          Ask the issuer for the file exactly as their system produced it.</div>
+      </div>
+    </div>
+    <div class='finding finding-info'>
+      <div class='finding-icon'>&#8505;</div>
+      <div class='finding-body'>
+        <div class='finding-title'>Companies House
+          <span class='finding-state state-info'>info</span></div>
+        <div class='finding-what'>Companies House (UK register) not run: the document appears to be a Switzerland record, the UK register is the wrong authority for it.</div>
+        <div class='finding-why'>The company name is checked against the UK register of companies. This check only runs when the document is a UK record, or when the jurisdiction could not be determined (then it runs as a labelled default). For a clearly non-UK document it is skipped with the reason stated, never presented as a pass.</div>
+        
+        <div class='finding-meta'>
+          <span>source: Companies House (UK register)</span>
+          <span>confidence: high</span>
+          <span>2026-12-19 17:22:25 UTC</span>
+        </div>
+        <div class='finding-resolution'><strong>What would resolve it:</strong>
+          Confirm the company number and status with Companies House.</div>
+      </div>
+    </div>
+    <div class='finding finding-info'>
+      <div class='finding-icon'>&#8505;</div>
+      <div class='finding-body'>
+        <div class='finding-title'>Cross-file consistency
+          <span class='finding-state state-info'>info</span></div>
+        <div class='finding-what'>Only one file carries readable names, nothing to compare yet.</div>
+        <div class='finding-why'>Documents submitted as one set should name the same people. A mismatch means either OCR misread something or the files belong to different people.</div>
+        
+        <div class='finding-meta'>
+          <span>source: Name comparison across the case files, cross-file</span>
+          <span>confidence: medium</span>
+          <span>2026-12-19 17:22:25 UTC</span>
+        </div>
+        <div class='finding-resolution'><strong>What would resolve it:</strong>
+          Confirm with the submitter that these files belong together.</div>
+      </div>
+    </div>
+    <div class='finding finding-pass'>
+      <div class='finding-icon'>&#10003;</div>
+      <div class='finding-body'>
+        <div class='finding-title'>File type
+          <span class='finding-state state-pass'>pass</span></div>
+        <div class='finding-what'>Content matches a PDF document.</div>
+        <div class='finding-why'>The file&#x27;s content does not match what its extension claims. Renamed files are a common way to disguise formats.</div>
+        
+        <div class='finding-meta'>
+          <span>source: Magic byte signature check</span>
+          <span>confidence: high</span>
+          <span>2026-12-19 17:22:25 UTC</span>
+        </div>
+        <div class='finding-resolution'><strong>What would resolve it:</strong>
+          Ask for the file in its original format.</div>
+      </div>
+    </div>
+    <div class='finding finding-pass'>
+      <div class='finding-icon'>&#10003;</div>
+      <div class='finding-body'>
+        <div class='finding-title'>OFAC sanctions
+          <span class='finding-state state-pass'>pass</span></div>
+        <div class='finding-what'>&#x27;NESTLE S&#x27; has no close match in the OFAC SDN list (closest 67%).</div>
+        <div class='finding-why'>Names on the document are screened against the U.S. OFAC SDN list. A close match means the contact may be sanctioned; fuzzy matching also produces false positives, so a near miss is a hint, not a verdict.</div>
+        
+        <div class='finding-meta'>
+          <span>source: OFAC SDN list (cached)</span>
+          <span>confidence: medium</span>
+          <span>2026-12-19 17:22:25 UTC</span>
+        </div>
+        <div class='finding-resolution'><strong>What would resolve it:</strong>
+          Review the match manually; if it stands, stop and escalate.</div>
+      </div>
+    </div>
+    <div class='finding finding-pass'>
+      <div class='finding-icon'>&#10003;</div>
+      <div class='finding-body'>
+        <div class='finding-title'>PDF revisions
+          <span class='finding-state state-pass'>pass</span></div>
+        <div class='finding-what'>Single generation, no evidence of post-creation editing at the file level.</div>
+        <div class='finding-why'>Each extra generation marker means the file was re-saved after it was first written. Fine for a form, suspicious for a certificate.</div>
+        <img class='finding-ev-img' src='data:image/png;base64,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QItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAFo0OgAAtGh0AABo0egAANCi0QEAoEWjAwBAi0YHAIAWjQ4AAC0aHQAAWjQ6AAC0aHQAAGjR6AAA0KLRAQCgRaMDAECLRgcAgBaNDgAALRodAABaNDoAALRodAAAaNHoAADQotEBAKBFowMAQItGBwCAFo0OAAAtGh0AAP5L+f/nzWPhKBWOgQAAAABJRU5ErkJggg==' alt='evidence'/><div class='ev-note'>Rendered first page of the document</div>
+        <div class='finding-meta'>
+          <span>source: PDF byte structure (%%EOF generations)</span>
+          <span>confidence: medium</span>
+          <span>2026-12-19 17:22:25 UTC</span>
+        </div>
+        <div class='finding-resolution'><strong>What would resolve it:</strong>
+          Ask for the original file from the issuer.</div>
+      </div>
+    </div>
+    <div class='finding finding-pass'>
+      <div class='finding-icon'>&#10003;</div>
+      <div class='finding-body'>
+        <div class='finding-title'>Zefix (Swiss commercial register)
+          <span class='finding-state state-pass'>pass</span></div>
+        <div class='finding-what'>&#x27;CHE105909036&#x27; resolves in Zefix (Swiss commercial register) to &#x27;Nestlé S.A.&#x27; (UID CHE-105.909.036), seat: Vevey.</div>
+        <div class='finding-why'>The Swiss UID or company name is checked against Zefix, the index of the 26 cantonal commercial registers. A UID or name that does not resolve is a direct mismatch; a resolved entity is reported with its register status so an inactive entity is not read as active.</div>
+        
+        <div class='finding-meta'>
+          <span>source: Zefix, Swiss federal commercial register (live, keyless)</span>
+          <span>confidence: high</span>
+          <span>2026-12-19 17:22:25 UTC</span>
+        </div>
+        <div class='finding-resolution'><strong>What would resolve it:</strong>
+          Confirm the entity and UID against the Zefix entry or the cantonal commercial register extract.</div>
+      </div>
+    </div>
+      </details>
+    </div>
+
+    <div class='section-label'>Claimed versus verified</div>
+    <div class='card'><table class='cv'><thead><tr><th>Claim</th><th>What the document says</th><th>Verdict</th><th>What was found</th></tr></thead><tbody><tr><td>Document jurisdiction</td><td class='cv-claimed'>Switzerland</td><td><span class='state state-match'>match</span></td><td class='cv-detail'>Detected from the document text: Swiss UID (CHE-xxx.xxx.xxx) format; &#x27;Zefix&#x27; / &#x27;SHAB&#x27; / &#x27;SOGC&#x27; / &#x27;Handelsregister&#x27; reference; &#x27;Switzerland&#x27; wording (Schweiz / Suisse / Svizzera); CHF / Swiss franc currency wording; &#x27;company register&#x27; / &#x27;commercial register&#x27; wording; Swiss company suffix (AG, GmbH, SA, Sàrl, SCA).</td></tr><tr><td>Company name</td><td class='cv-claimed'>NESTLE S.A.</td><td><span class='state state-couldnt'>couldn&#x27;t check</span></td><td class='cv-detail'>The regional register for this document (Zefix (Swiss commercial register)) was queried, but this exact company name string produced no matching result; the lookup may have used the document&#x27;s identifier, or the name is spelled differently in the register.</td></tr><tr><td>Swiss UID (CHE)</td><td class='cv-claimed'>CHE105909036</td><td><span class='state state-match'>match</span></td><td class='cv-detail'>&#x27;CHE105909036&#x27; resolves in Zefix (Swiss commercial register) to &#x27;Nestlé S.A.&#x27; (UID CHE-105.909.036), seat: Vevey. Register status: EXISTIEREND.</td></tr><tr><td>Directors / owners</td><td class='cv-claimed'>NESTLE S</td><td><span class='state state-match'>match</span></td><td class='cv-detail'>Screened against the OFAC SDN list, no close match.</td></tr></tbody></table></div>
+
+    
+    <section class='card'>
+      <h2>Business</h2>
+      <div class='biz-grid'>
+        <div class='biz-block'>
+          <div class='biz-title'>Registry snapshot</div>
+          <div class='biz-state state-ran'>
+            checked</div>
+          <div class='biz-detail'>&#x27;CHE105909036&#x27; resolves in Zefix (Swiss commercial register) to &#x27;Nestlé S.A.&#x27; (UID CHE-105.909.036), seat: Vevey. Register status: EXISTIEREND.</div>
+        </div>
+        <div class='biz-block'><div class='biz-title'>Jurisdiction</div><div class='biz-state state-ran'>detected: Switzerland</div><div class='biz-detail'>Confidence: high. Signals: Swiss UID (CHE-xxx.xxx.xxx) format; &#x27;Zefix&#x27; / &#x27;SHAB&#x27; / &#x27;SOGC&#x27; / &#x27;Handelsregister&#x27; reference; &#x27;Switzerland&#x27; wording (Schweiz / Suisse / Svizzera); CHF / Swiss franc currency wording; &#x27;company register&#x27; / &#x27;commercial register&#x27; wording; Swiss company suffix (AG, GmbH, SA, Sàrl, SCA).</div><div class='biz-detail muted'>Detected Switzerland (high confidence) from the document text. The matching regional register for this document is Zefix (Swiss commercial register).</div></div>
+        <div class='biz-block'>
+          <div class='biz-title'>Directors and owners</div>
+          <div class='biz-detail'>NESTLE S</div>
+          <div class='biz-detail muted'>Not available: no ownership or shareholder data was extracted, and no ownership registry was queried.</div>
+        </div>
+        <div class='biz-block'>
+          <div class='biz-title'>Sanctions screening</div>
+          <div class='biz-detail'>List: OFAC SDN (U.S. Treasury). Cached copy dated 2026-12-19.</div>
+          <div class='biz-detail muted'>Names screened: NESTLE S.</div>
+          <div class='biz-detail muted'>Incorporation date: couldn&#x27;t check: not present in the extracted documents or the registries queried for this case.</div>
+          <div class='biz-detail muted'>Filings: couldn&#x27;t check: no filings source is configured for this tool.</div>
+        </div>
+        <div class='biz-block'>
+          <div class='biz-title'>Adverse media</div>
+          <div class='biz-state state-couldnt'>couldn't check</div>
+          <div class='biz-detail'>No adverse media source is configured for this tool.</div>
+        </div>
+      </div>
+      
+    </section>
+
+    
+
+    
+    <section class='card'>
+      <h2>Audit and integrity</h2>
+      <div class='biz-detail'>Report ID: <code>r5c9c7da2ec2</code>.
+        Generated: 2026-12-19 17:22:25 UTC.</div>
+      <table class='audit-files'><thead><tr><th>File</th><th>SHA-256</th>
+        <th>Received</th><th>Received by</th></tr></thead><tbody><tr><td>doc.pdf</td><td class='sha'><code>a5590e13a80ed16f56eb6cce37a7fe6d4f837749c9715ea048c085342dcacfbd</code></td><td>2026-12-19 17:22:25 UTC</td><td>not recorded</td></tr></tbody></table>
+      <div class='biz-detail muted'>Counterparty: not recorded.</div>
+      <div class='biz-detail muted'>Tool versions: python 3.12.13, pdfplumber 0.11.11, pypdf 7.4.1, Pillow 13.0.0, reportlab 5.1.3, ocr_engine rapid.
+        Lists: OFAC SDN Cached copy dated 2026-12-19.</div>
+      <div class='biz-detail'><strong>Decision:</strong> tool routing
+        No red flags found (clean).
+        A human decision is recorded below once it is made on the report page.</div>
+      <div class='biz-detail muted'>Every forensic check that could run came back clean or informational. This does not mean the document is genuine, only that nothing here looks off. For high value decisions, confirm with the issuer.</div>
+    </section>
+
+    
+    <div class='decision' id='decisionBlock'>
+      <div>
+        <div class='decision-title'>Your decision</div>
+        <div class='decision-sub'>It is saved to the audit log with your name and the time.</div>
+      </div>
+      <div class='decision-btns'>
+        <button onclick="saveDecision('r5c9c7da2ec2','approve')">Approve</button>
+        <button class='gold' onclick="saveDecision('r5c9c7da2ec2','request')">Request original</button>
+        <button class='reject' onclick="saveDecision('r5c9c7da2ec2','reject')">Reject</button>
+      </div>
+      <div class='decision-status' id='decisionStatus'></div>
+    </div>
+    <script>
+    async function saveDecision(caseId, action) {
+      const status = document.getElementById('decisionStatus');
+      const by = window.prompt('Your name for the audit log:', '') || '';
+      try {
+        const res = await fetch('/case/' + caseId + '/decision', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({action: action, decided_by: by})
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        status.textContent = 'Saved. Reloading...';
+        setTimeout(() => window.location.reload(), 600);
+      } catch (err) {
+        status.textContent = 'Could not save the decision: ' + err.message;
+      }
+    }
+    </script>
+
+    <footer>
+      <strong>How to read this.</strong> This report is a risk assessment, not a guarantee of authenticity. Forensic checks give probabilities, not proof. Legitimate documents
+      that were scanned, compressed or redacted can trip some checks, and skilled forgers can
+      pass all of them. Every finding above is reproducible from the stored files and their
+      SHA-256 hashes.
+    </footer>
+  </main>
+</div>
+</body>
+</html>

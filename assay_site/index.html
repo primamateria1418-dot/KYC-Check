@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Assay Check: know what's real before you sign</title>
+<meta name="description" content="Assay tests the documents and companies behind your deals, from file metadata and image tampering to registries and sanctions, and returns one risk report with the evidence attached."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --paper:#faf9f5; --paper2:#f5f2ea; --ink:#0f1a16; --ink2:#243129;
+    --slate:#4f5a54; --sand:#ddd6c5; --gold:#c9a24b; --gold-d:#8a6420;
+    --sky:#7cc4f0; --sky-d:#2b7bb0; --line:#e4dfd2;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .mono{font-family:'JetBrains Mono',monospace}
+  .serif{font-family:'Fraunces',Georgia,serif}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(250,249,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .logo{display:flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--ink)}
+  .logo b{font-family:'Fraunces',serif;font-weight:600;font-size:22px;letter-spacing:.02em}
+  .logo span{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--sky-d);border:1px solid var(--sky);padding:2px 6px;border-radius:4px;letter-spacing:.08em}
+  .nav-links{display:flex;align-items:center;gap:26px}
+  .nav-links a{color:var(--slate);text-decoration:none;font-size:15px;font-weight:500}
+  .nav-links a:hover{color:var(--ink)}
+  .btn{display:inline-block;text-decoration:none;font-weight:600;border-radius:8px;transition:transform .12s,box-shadow .12s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-sky{background:var(--sky);color:var(--ink);padding:12px 22px;font-size:15px;box-shadow:0 1px 0 rgba(15,26,22,.08)}
+  .btn-sky:hover{box-shadow:0 6px 18px rgba(124,196,240,.45)}
+  .btn-ghost{color:var(--ink);padding:12px 8px;font-size:15px}
+  .btn-gold{background:var(--gold);color:var(--ink);padding:14px 26px;font-size:16px}
+
+  /* hero */
+  .hero{padding:84px 0 64px;position:relative;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sky-d);margin-bottom:18px}
+  h1{font-family:'Fraunces',serif;font-weight:400;font-size:64px;line-height:1.03;letter-spacing:-.01em;max-width:560px}
+  h1 em{font-style:normal;color:var(--sky-d);position:relative}
+  .hero p{margin-top:22px;font-size:18px;color:var(--slate);max-width:520px}
+  .hero-cta{margin-top:32px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .hero-note{margin-top:14px;font-size:13.5px;color:var(--slate)}
+  .hero-note b{color:var(--ink)}
+
+  /* report card */
+  .report{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(15,26,22,.12);padding:22px;transform:rotate(1.2deg)}
+  .report-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
+  .report-file{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--slate)}
+  .report-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--sky-d);border:1px solid var(--sky);border-radius:4px;padding:2px 7px}
+  .score-row{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+  .score{font-family:'Fraunces',serif;font-size:52px;line-height:1;color:var(--gold-d)}
+  .score small{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--slate);letter-spacing:.06em;margin-top:4px}
+  .verdict{font-weight:600;font-size:15px;color:var(--gold-d)}
+  .verdict span{display:block;font-weight:400;font-size:12.5px;color:var(--slate);margin-top:2px}
+  .finding{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px dashed var(--line);font-size:13.5px}
+  .dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none}
+  .d-fail{background:#b3372f}.d-warn{background:#b26a00}.d-pass{background:#2e7d4f}
+  .finding b{font-weight:600}
+  .finding .src{color:var(--slate);font-size:12px}
+
+  /* sections */
+  section{padding:72px 0}
+  .sec-head{max-width:640px;margin-bottom:44px}
+  .sec-head .eyebrow{margin-bottom:12px}
+  h2{font-family:'Fraunces',serif;font-weight:400;font-size:42px;line-height:1.1;letter-spacing:-.01em}
+  .sec-head p{margin-top:14px;color:var(--slate);font-size:16.5px}
+  .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .layer{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px}
+  .layer .n{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--sky-d);letter-spacing:.1em}
+  .layer h3{font-family:'Fraunces',serif;font-weight:500;font-size:21px;margin:10px 0 8px}
+  .layer p{font-size:14px;color:var(--slate)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:step}
+  .step{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:26px;position:relative}
+  .step .n{font-family:'Fraunces',serif;font-size:40px;color:var(--sky);line-height:1}
+  .step h3{font-family:'Fraunces',serif;font-weight:500;font-size:20px;margin:12px 0 8px}
+  .step p{font-size:14px;color:var(--slate)}
+
+  .band{background:var(--ink);color:var(--paper);border-radius:16px;padding:44px}
+  .band h2{color:var(--paper)}
+  .band p{color:#c9d2cc;margin-top:12px;max-width:640px}
+  .band .btn-sky{margin-top:24px}
+
+  /* pricing */
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+  .plan{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;position:relative}
+  .plan.feat{border:2px solid var(--sky);box-shadow:0 18px 44px rgba(124,196,240,.25)}
+  .plan .flag{position:absolute;top:-12px;left:24px;background:var(--sky);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;padding:3px 10px;border-radius:4px}
+  .plan h3{font-family:'Fraunces',serif;font-weight:500;font-size:22px}
+  .plan .price{font-family:'Fraunces',serif;font-size:44px;margin:10px 0 2px}
+  .plan .unit{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--slate)}
+  .plan ul{list-style:none;margin:18px 0 22px}
+  .plan li{font-size:14px;color:var(--ink2);padding:7px 0 7px 24px;position:relative;border-top:1px dashed var(--line)}
+  .plan li::before{content:"";position:absolute;left:0;top:13px;width:12px;height:12px;border-radius:3px;background:var(--sky)}
+  .plan .btn{width:100%;text-align:center}
+  .payg{margin-top:22px;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+  .payg b{font-family:'JetBrains Mono',monospace;font-size:14px}
+  .payg .btn{padding:10px 18px;font-size:14px}
+
+  footer{border-top:1px solid var(--line);padding:40px 0 56px;margin-top:40px}
+  .foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  .foot p{font-size:13px;color:var(--slate);max-width:620px}
+  .foot .mono{font-size:12px;color:var(--slate)}
+
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr}
+    h1{font-size:44px}
+    .layers,.steps,.plans{grid-template-columns:1fr}
+    .report{transform:none}
+    .nav-links a:not(.btn){display:none}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="logo" href="#top"><b>ASSAY</b><span>CHECK</span></a>
+    <div class="nav-links">
+      <a href="#checks">What it checks</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a class="btn btn-sky" href="#upload">Start free pilot</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Document and business verification</div>
+      <h1>Know what's <em>real</em> before you sign.</h1>
+      <p>Assay tests the documents and companies behind your deals, from file metadata and image tampering to registries and sanctions, and returns one risk report with the evidence attached.</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="#upload">Start free pilot</a>
+        <a class="btn btn-ghost" href="#checks">See what it checks</a>
+      </div>
+      <div class="hero-note"><b>3 document checks and 1 business check free.</b> No card needed.</div>
+    </div>
+    <div class="report" aria-label="Sample risk report">
+      <div class="report-top">
+        <span class="report-file">assay_certificate_0412.pdf</span>
+        <span class="report-tag">SAMPLE</span>
+      </div>
+      <div class="score-row">
+        <div class="score">58<small>OUT OF 100 RISK</small></div>
+        <div class="verdict">Review recommended<span>Manual review suggested</span></div>
+      </div>
+      <div class="finding"><span class="dot d-fail"></span><div><b>MRZ vs visual zone</b><br/><span class="src">Passport number in the MRZ does not match the printed zone</span></div></div>
+      <div class="finding"><span class="dot d-warn"></span><div><b>Error Level Analysis</b><br/><span class="src">A pasted region recompresses differently from the rest</span></div></div>
+      <div class="finding"><span class="dot d-pass"></span><div><b>IBAN checksum</b><br/><span class="src">Passes mod-97 validation</span></div></div>
+    </div>
+  </div>
+</header>
+
+<section id="checks">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">What Assay checks</div>
+      <h2>Six layers, because no single check catches every fake.</h2>
+      <p>A forger can fool one test. Assay runs them all and shows you where they disagree, with the evidence for each finding.</p>
+    </div>
+    <div class="layers">
+      <div class="layer"><div class="n">01</div><h3>File integrity</h3><p>Real file type from content, not the extension. SHA-256 audit trail. Duplicate detection across every submission you've made.</p></div>
+      <div class="layer"><div class="n">02</div><h3>Metadata forensics</h3><p>Editing software, implausible dates, re-saved PDFs, stripped EXIF. The paper trail a scanner or institution leaves behind.</p></div>
+      <div class="layer"><div class="n">03</div><h3>Image tampering</h3><p>Error Level Analysis and noise consistency surface pasted stamps, swapped photos and redrawn numbers, with a heatmap as evidence.</p></div>
+      <div class="layer"><div class="n">04</div><h3>Content validation</h3><p>OCR plus IBAN checksums, MRZ check digits, passport number consistency, date sanity and payslip arithmetic.</p></div>
+      <div class="layer"><div class="n">05</div><h3>Registries</h3><p>Company registration, LEI, EU VAT and UK Companies House. Does the entity exist, and does it match what was sent you.</p></div>
+      <div class="layer"><div class="n">06</div><h3>Sanctions</h3><p>Fuzzy matching against the OFAC SDN list and public records, so a name that should never touch your book gets flagged.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">How it works</div>
+      <h2>One upload. One report. Your decision.</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Drop the files</h3><p>Upload every document that belongs to one deal, an ID, a statement, a certificate, together. Add the counterparty's email.</p></div>
+      <div class="step"><div class="n">2</div><h3>Get the report</h3><p>Assay runs all six layers and returns one risk score with each finding and its evidence attached. Never a bare yes or no.</p></div>
+      <div class="step"><div class="n">3</div><h3>Make the call</h3><p>The score routes your work: clean, manual review, or escalate. You keep the final decision, with the proof in hand.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="band">
+      <h2>Built for counterparties you can't meet in person.</h2>
+      <p>Commodity and gold sellers. Brokers, trusts and family offices. Any company that sends you paperwork from another country and asks for trust. Assay gives a risk score and the evidence behind it, so the final call stays yours.</p>
+      <a class="btn btn-sky" href="#upload">Start free pilot</a>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Pricing</div>
+      <h2>Start free. Pay when it earns its keep.</h2>
+      <p>Every plan includes the full evidence behind each finding, not just a score. Cancel any time.</p>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h3>Pilot</h3>
+        <div class="price">$0</div>
+        <div class="unit">3 DOCUMENT + 1 BUSINESS CHECK</div>
+        <ul>
+          <li>Full evidence on every finding</li>
+          <li>No card needed</li>
+          <li>One counterparty to test with</li>
+        </ul>
+        <a class="btn btn-ghost" href="#upload" style="border:1px solid var(--line)">Start free</a>
+      </div>
+      <div class="plan feat">
+        <span class="flag">MOST FLEXIBLE</span>
+        <h3>Pay as you go</h3>
+        <div class="price">$2.50</div>
+        <div class="unit">PER DOCUMENT CHECK</div>
+        <ul>
+          <li>$12 per business check</li>
+          <li>No monthly minimum</li>
+          <li>Buy credits when you need them</li>
+        </ul>
+        <a class="btn btn-sky" href="#upload">Buy credits</a>
+      </div>
+      <div class="plan">
+        <h3>Starter</h3>
+        <div class="price">$99</div>
+        <div class="unit">PER MONTH</div>
+        <ul>
+          <li>Recurring monthly checks</li>
+          <li>Saved report history</li>
+          <li>Email support</li>
+        </ul>
+        <a class="btn btn-ghost" href="#upload" style="border:1px solid var-line">Choose Starter</a>
+      </div>
+    </div>
+    <div class="payg">
+      <div><b>Need API access, white-label reports or an on-premise install?</b><br/><span style="font-size:13.5px;color:var(--slate)">Talk to us about Growth at $299/mo and custom terms.</span></div>
+      <a class="btn btn-gold" href="mailto:l@lugh.cc?subject=Assay%20Check%20enquiry">Talk to us</a>
+    </div>
+  </div>
+</section>
+
+<section id="upload" style="padding-top:0">
+  <div class="wrap">
+    <div class="band" style="text-align:left">
+      <div class="eyebrow" style="color:var(--sky)">Free pilot</div>
+      <h2>Test it on a real counterparty.</h2>
+      <p>Drop your documents and the counterparty's email. You'll get a risk report and a confirmation email to verify your address is live. No card, no commitment.</p>
+      <form id="pilot-form" style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;max-width:560px">
+        <input type="email" required placeholder="you@company.com" style="flex:1;min-width:240px;padding:14px 16px;border-radius:8px;border:1px solid var(--line);font-size:15px"/>
+        <button class="btn btn-sky" type="submit" style="border:0;cursor:pointer">Upload documents</button>
+      </form>
+      <p style="margin-top:12px;font-size:12.5px;color:#8fa096">By uploading you agree to our terms. We store your files and email only to produce your report, and we tell you when it's deleted.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="logo" href="#top" style="margin-bottom:10px"><b>ASSAY</b><span>CHECK</span></a>
+      <p>Assay reports are risk assessments built from forensic and public-record checks. They are not a guarantee of authenticity, and they do not replace legal or compliance advice.</p>
+    </div>
+    <div class="mono">A BORINGKIT PRODUCT<br/>hello@boringkit.com</div>
+  </div>
+</footer>
+
+<script>
+  // Pilot form: in the live build this posts to the intake endpoint.
+  document.getElementById('pilot-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var btn = this.querySelector('button');
+    btn.textContent = 'Intake opens at launch';
+    btn.style.opacity = '.7';
+  });
+</script>
+
+</body>
+</html>

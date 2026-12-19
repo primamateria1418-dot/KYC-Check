@@ -1,0 +1,133 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 554 >>
+stream
+BT
+/F1 12 Tf
+50 790 Td
+16 TL
+(BANK OF TESTLAND) Tj
+T*
+(Account statement, November 2026) Tj
+T*
+() Tj
+T*
+(Account holder: LUKE SULLIVAN) Tj
+T*
+(Account number: 12345678) Tj
+T*
+(Sort code: 12-34-56) Tj
+T*
+(Period: 01/11/2026 to 30/11/2026) Tj
+T*
+() Tj
+T*
+(Opening balance: 12,500.00) Tj
+T*
+(Gross pay: 5,000.00) Tj
+T*
+(Deductions: 1,250.00) Tj
+T*
+(Net pay: 3,750.00) Tj
+T*
+(Other withdrawals: 1,750.00) Tj
+T*
+(Closing balance: 14,950.00) Tj
+T*
+() Tj
+T*
+(IBAN: GB45TEST12345678123456) Tj
+T*
+(This statement was generated for KYC verification testing.) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Producer (KYC Check sample generator) /Creator (make_samples) >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+0000000916 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R /Info 6 0 R >>
+startxref
+1000
+%%EOF
+5 0 obj
+<< /Length 554 >>
+stream
+BT
+/F1 12 Tf
+50 790 Td
+16 TL
+(BANK OF TESTLAND) Tj
+T*
+(Account statement, November 2026) Tj
+T*
+() Tj
+T*
+(Account holder: LUKE SULLIVAN) Tj
+T*
+(Account number: 12345678) Tj
+T*
+(Sort code: 12-34-56) Tj
+T*
+(Period: 01/11/2026 to 30/11/2026) Tj
+T*
+() Tj
+T*
+(Opening balance: 12,500.00) Tj
+T*
+(Gross pay: 5,000.00) Tj
+T*
+(Deductions: 1,250.00) Tj
+T*
+(Net pay: 3,750.00) Tj
+T*
+(Other withdrawals: 1,750.00) Tj
+T*
+(Closing balance: 14,950.00) Tj
+T*
+() Tj
+T*
+(IBAN: GB45TEST12345678123456) Tj
+T*
+(This statement was generated for KYC verification testing.) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Producer (KYC Check sample generator) /ModDate (D:20261219090000+00'00') >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001216 00000 n 
+0000001821 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R /Info 6 0 R /Prev 1000 >>
+startxref
+1916
+%%EOF

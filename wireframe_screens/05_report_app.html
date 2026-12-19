@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Assay check report</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}
+</style>
+</helmet>
+<div style="width:100%;min-height:1200px;box-sizing:border-box;background:#F5F2EA;color:#0F1A16;font-family:Inter,system-ui,sans-serif;display:flex;flex-wrap:wrap;align-items:stretch">
+
+<nav aria-label="Main" style="flex:1 1 232px;max-width:260px;min-width:200px;background:#0F1A16;padding:28px 20px;box-sizing:border-box">
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:12px;color:#F5F2EA;padding:0 8px">
+<svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2L30 16L16 30L2 16Z" stroke="#C9A24B" stroke-width="2" stroke-linejoin="round"></path><path d="M10 16.5L14.5 21L22.5 11.5" stroke="#C9A24B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-family:Fraunces,Georgia,serif;font-size:19px;letter-spacing:0.22em;font-weight:500">ASSAY</span>
+</a>
+<div style="margin-top:36px;display:flex;flex-direction:column;gap:4px">
+<a href="{{selfHref}}" style="background:rgba(201,162,75,0.16);color:#F5F2EA;font-size:15px;font-weight:600;padding:12px;border-radius:8px;border-left:3px solid #C9A24B">Checks</a>
+<a href="{{selfHref}}" style="color:#C9D2CC;font-size:15px;padding:12px;border-radius:8px">Businesses</a>
+<a href="{{selfHref}}" style="color:#C9D2CC;font-size:15px;padding:12px;border-radius:8px">Documents</a>
+<a href="{{selfHref}}" style="color:#C9D2CC;font-size:15px;padding:12px;border-radius:8px">Audit log</a>
+<a href="{{selfHref}}" style="color:#C9D2CC;font-size:15px;padding:12px;border-radius:8px">Settings</a>
+</div>
+<div style="margin-top:40px;padding:16px;border-radius:12px;background:#16241F;border:1px solid rgba(255,255,255,0.12)">
+<div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;color:#C9A24B;text-transform:uppercase">{{planName}}</div>
+<div style="margin-top:8px;font-size:14px;line-height:1.5;color:#C9D2CC">{{planNote}}</div>
+</div>
+</nav>
+
+<main style="flex:1 1 640px;min-width:0;padding:40px;box-sizing:border-box">
+
+<div style="font-size:14px;color:#4F5A54">Checks / <span style="font-family:'JetBrains Mono',monospace">assay_certificate_0412.pdf</span></div>
+
+<div style="margin-top:16px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+<div style="min-width:0">
+<sc-if value="{{ locked }}" hint-placeholder-val="{{ true }}">
+<span style="display:inline-block;background:#F3E3B8;color:#6B4500;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px">Preview · top half of page 1</span>
+</sc-if>
+<sc-if value="{{ unlocked }}" hint-placeholder-val="{{ false }}">
+<span style="display:inline-block;background:#D6E9F6;color:#174F78;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px">Full report</span>
+</sc-if>
+<h1 style="margin:12px 0 0;font-family:Fraunces,Georgia,serif;font-weight:400;font-size:40px;line-height:1.1">Review recommended</h1>
+<p style="margin:10px 0 0;font-size:16px;line-height:1.5;color:#4F5A54;max-width:560px">Two of six layers raised flags. Look at the highlighted areas and the findings, then make the call.</p>
+</div>
+<div style="display:flex;align-items:center;gap:16px;background:#FBF9F4;border:1px solid #DDD6C5;border-radius:14px;padding:16px 22px">
+<span style="font-family:Fraunces,Georgia,serif;font-size:52px;line-height:1;color:#8A5A00">58</span>
+<span style="font-size:14px;line-height:1.35;color:#4F5A54">out of 100<br>risk score</span>
+</div>
+</div>
+
+<div style="margin-top:32px;display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start">
+
+<div style="flex:1 1 380px;max-width:460px;min-width:0">
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#8A6420;text-transform:uppercase">Document · flagged areas marked</div>
+<div style="margin-top:12px;position:relative;height:{{docHeight}};background:#FFFFFF;border:1px solid #DDD6C5;border-radius:6px;box-shadow:0 8px 24px rgba(15,26,22,0.08);box-sizing:border-box;padding:36px 40px;overflow:hidden">
+<div style="width:44%;height:12px;background:#CFC8B6;border-radius:2px"></div>
+<div style="margin-top:10px;width:30%;height:8px;background:#E4DECF;border-radius:2px"></div>
+<div style="margin-top:36px;width:100%;height:8px;background:#E4DECF;border-radius:2px"></div>
+<div style="margin-top:10px;width:92%;height:8px;background:#E4DECF;border-radius:2px"></div>
+<div style="margin-top:10px;width:96%;height:8px;background:#E4DECF;border-radius:2px"></div>
+<div style="margin-top:10px;width:70%;height:8px;background:#E4DECF;border-radius:2px"></div>
+<div style="margin-top:44px;width:56%;height:14px;background:#CFC8B6;border-radius:2px"></div>
+<div style="margin-top:14px;width:100%;height:8px;background:#E4DECF;border-radius:2px"></div>
+<div style="margin-top:10px;width:88%;height:8px;background:#E4DECF;border-radius:2px"></div>
+<div style="margin-top:44px;width:100%;height:8px;background:#E4DECF;border-radius:2px"></div>
+<div style="margin-top:10px;width:94%;height:8px;background:#E4DECF;border-radius:2px"></div>
+<div style="margin-top:10px;width:90%;height:8px;background:#E4DECF;border-radius:2px"></div>
+<div style="margin-top:10px;width:60%;height:8px;background:#E4DECF;border-radius:2px"></div>
+<div style="margin-top:60px;width:36%;height:10px;background:#CFC8B6;border-radius:2px"></div>
+<div style="margin-top:12px;width:26%;height:8px;background:#E4DECF;border-radius:2px"></div>
+
+<div style="position:absolute;left:32px;top:226px;right:48px;height:48px;border:2px solid #B3402A;border-radius:4px;background:rgba(179,64,42,0.08)"></div>
+<span style="position:absolute;right:48px;top:200px;background:#B3402A;color:#FFFFFF;font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px">Font mismatch</span>
+<div style="position:absolute;left:32px;top:492px;width:150px;height:44px;border:2px solid #8A5A00;border-radius:4px;background:rgba(138,90,0,0.08)"></div>
+<span style="position:absolute;left:32px;top:462px;background:#8A5A00;color:#FFFFFF;font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px">Edited after signing</span>
+
+<sc-if value="{{ locked }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(to bottom,rgba(255,255,255,0),#FFFFFF 78%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;box-sizing:border-box">
+<span style="font-size:13px;font-weight:600;color:#4F5A54">Bottom half of page 1 is locked</span>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div style="flex:1 1 440px;min-width:0">
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#8A6420;text-transform:uppercase">Findings · sample data</div>
+<div style="margin-top:12px;background:#FBF9F4;border:1px solid #DDD6C5;border-radius:14px;overflow:hidden">
+
+<sc-for list="{{openFindings}}" as="f" hint-placeholder-count="2">
+<div style="display:flex;gap:14px;align-items:flex-start;padding:18px 22px;border-bottom:1px solid #E4DECF">
+<sc-if value="{{ f.isPass }}" hint-placeholder-val="{{ false }}">
+<svg width="24" height="24" viewBox="0 0 22 22" fill="none" aria-label="Passed" role="img" style="flex:none;margin-top:1px"><circle cx="11" cy="11" r="10" stroke="#2B7BB0" stroke-width="1.6"></circle><path d="M6.5 11.3L9.6 14.4L15.5 8" stroke="#2B7BB0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</sc-if>
+<sc-if value="{{ f.isWarn }}" hint-placeholder-val="{{ true }}">
+<svg width="24" height="24" viewBox="0 0 22 22" fill="none" aria-label="Warning" role="img" style="flex:none;margin-top:1px"><path d="M11 2.5L20.5 19H1.5L11 2.5Z" stroke="#8A5A00" stroke-width="1.6" stroke-linejoin="round"></path><path d="M11 9V13.2M11 15.8V16" stroke="#8A5A00" stroke-width="1.8" stroke-linecap="round"></path></svg>
+</sc-if>
+<sc-if value="{{ f.isFail }}" hint-placeholder-val="{{ false }}">
+<svg width="24" height="24" viewBox="0 0 22 22" fill="none" aria-label="Failed" role="img" style="flex:none;margin-top:1px"><circle cx="11" cy="11" r="10" stroke="#B3402A" stroke-width="1.6"></circle><path d="M7.5 7.5L14.5 14.5M14.5 7.5L7.5 14.5" stroke="#B3402A" stroke-width="1.8" stroke-linecap="round"></path></svg>
+</sc-if>
+<div style="min-width:0">
+<div style="font-size:16px;font-weight:600">{{f.title}}</div>
+<div style="margin-top:4px;font-size:15px;line-height:1.45;color:#4F5A54">{{f.note}}</div>
+<div style="margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#4F5A54">{{f.src}}</div>
+</div>
+</div>
+</sc-for>
+
+<div style="position:relative">
+<div aria-hidden="{{restHidden}}" style="filter:{{restFilter}};user-select:{{restSelect}}">
+<sc-for list="{{restFindings}}" as="f" hint-placeholder-count="4">
+<div style="display:flex;gap:14px;align-items:flex-start;padding:18px 22px;border-bottom:1px solid #E4DECF">
+<sc-if value="{{ f.isPass }}" hint-placeholder-val="{{ true }}">
+<svg width="24" height="24" viewBox="0 0 22 22" fill="none" aria-label="Passed" role="img" style="flex:none;margin-top:1px"><circle cx="11" cy="11" r="10" stroke="#2B7BB0" stroke-width="1.6"></circle><path d="M6.5 11.3L9.6 14.4L15.5 8" stroke="#2B7BB0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</sc-if>
+<sc-if value="{{ f.isWarn }}" hint-placeholder-val="{{ false }}">
+<svg width="24" height="24" viewBox="0 0 22 22" fill="none" aria-label="Warning" role="img" style="flex:none;margin-top:1px"><path d="M11 2.5L20.5 19H1.5L11 2.5Z" stroke="#8A5A00" stroke-width="1.6" stroke-linejoin="round"></path><path d="M11 9V13.2M11 15.8V16" stroke="#8A5A00" stroke-width="1.8" stroke-linecap="round"></path></svg>
+</sc-if>
+<sc-if value="{{ f.isFail }}" hint-placeholder-val="{{ false }}">
+<svg width="24" height="24" viewBox="0 0 22 22" fill="none" aria-label="Failed" role="img" style="flex:none;margin-top:1px"><circle cx="11" cy="11" r="10" stroke="#B3402A" stroke-width="1.6"></circle><path d="M7.5 7.5L14.5 14.5M14.5 7.5L7.5 14.5" stroke="#B3402A" stroke-width="1.8" stroke-linecap="round"></path></svg>
+</sc-if>
+<div style="min-width:0">
+<div style="font-size:16px;font-weight:600">{{f.title}}</div>
+<div style="margin-top:4px;font-size:15px;line-height:1.45;color:#4F5A54">{{f.note}}</div>
+<div style="margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#4F5A54">{{f.src}}</div>
+</div>
+</div>
+</sc-for>
+</div>
+
+<sc-if value="{{ locked }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(to bottom,rgba(251,249,244,0.2),rgba(251,249,244,0.92) 55%);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
+<div style="background:#0F1A16;color:#F5F2EA;border-radius:14px;padding:26px 28px;max-width:400px;box-sizing:border-box;text-align:center">
+<span style="display:inline-flex;width:44px;height:44px;border-radius:50%;background:#16241F;border:1px solid rgba(201,162,75,0.5);align-items:center;justify-content:center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" stroke="#C9A24B" stroke-width="1.8"></rect><path d="M8 11V8C8 5.8 9.8 4 12 4C14.2 4 16 5.8 16 8V11" stroke="#C9A24B" stroke-width="1.8" stroke-linecap="round"></path></svg>
+</span>
+<div style="margin-top:12px;font-family:Fraunces,Georgia,serif;font-size:24px;line-height:1.15">Four more findings</div>
+<div style="margin-top:8px;font-size:14px;line-height:1.5;color:#C9D2CC">Unlock the full report to see the rest of the evidence, the marked-up document and your decision buttons.</div>
+<a href="Paywall.dc.html" style="display:inline-block;margin-top:18px;background:#C9A24B;color:#0F1A16;font-size:15px;font-weight:600;padding:13px 24px;border-radius:8px">Unlock full report</a>
+</div>
+</div>
+</sc-if>
+</div>
+
+</div>
+</div>
+
+</div>
+
+<sc-if value="{{ unlocked }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top:32px;background:#0F1A16;border-radius:16px;padding:24px 28px;box-sizing:border-box;display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+<div style="min-width:0;flex:1 1 280px">
+<sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}">
+<div style="font-size:17px;font-weight:600;color:#F5F2EA">Your decision</div>
+<div style="margin-top:4px;font-size:14px;line-height:1.45;color:#A9B5AE">It is saved to the audit log with your name and the time.</div>
+</sc-if>
+<sc-if value="{{ approved }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:17px;font-weight:600;color:#7CC4F0">Approved and logged</div>
+<div style="margin-top:4px;font-size:14px;line-height:1.45;color:#A9B5AE">Saved to the audit log with the full evidence report.</div>
+</sc-if>
+<sc-if value="{{ requested }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:17px;font-weight:600;color:#E3B65A">Original requested</div>
+<div style="margin-top:4px;font-size:14px;line-height:1.45;color:#A9B5AE">Marked as waiting on the original document. The audit log has the request.</div>
+</sc-if>
+<sc-if value="{{ rejected }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:17px;font-weight:600;color:#F08A74">Rejected and logged</div>
+<div style="margin-top:4px;font-size:14px;line-height:1.45;color:#A9B5AE">Saved to the audit log with the findings that led to it.</div>
+</sc-if>
+</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<button onClick="{{ approve }}" style="font:inherit;font-size:15px;font-weight:600;cursor:pointer;background:transparent;color:#F5F2EA;border:1.5px solid rgba(255,255,255,0.35);border-radius:8px;padding:12px 22px;min-height:44px">Approve</button>
+<button onClick="{{ request }}" style="font:inherit;font-size:15px;font-weight:600;cursor:pointer;background:#C9A24B;color:#0F1A16;border:1.5px solid #C9A24B;border-radius:8px;padding:12px 22px;min-height:44px">Request original</button>
+<button onClick="{{ reject }}" style="font:inherit;font-size:15px;font-weight:600;cursor:pointer;background:transparent;color:#F4A593;border:1.5px solid rgba(240,138,116,0.5);border-radius:8px;padding:12px 22px;min-height:44px">Reject</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ locked }}" hint-placeholder-val="{{ true }}">
+<div style="margin-top:32px;background:#0F1A16;border-radius:16px;padding:24px 28px;box-sizing:border-box;display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+<div style="min-width:0;flex:1 1 280px">
+<div style="font-size:17px;font-weight:600;color:#F5F2EA">Decisions are locked</div>
+<div style="margin-top:4px;font-size:14px;line-height:1.45;color:#A9B5AE">Approve, request the original or reject once the full report is unlocked.</div>
+</div>
+<a href="Paywall.dc.html" style="background:#C9A24B;color:#0F1A16;font-size:15px;font-weight:600;padding:13px 24px;border-radius:8px">Unlock full report</a>
+</div>
+</sc-if>
+
+<p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:#4F5A54;max-width:720px">This report is a risk assessment, not a guarantee of authenticity. Findings above are sample data for this design.</p>
+
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"paid":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { decision: null };
+}
+renderVals() {
+const paid = this.props.paid === true || this.props.paid === 'true';
+const d = this.state.decision;
+const all = [
+{ title: 'File integrity', note: 'Saved twice after it was first created. The second revision is dated 14 days later.', src: 'File analysis · checked 19 Dec 2026', isPass: false, isWarn: true, isFail: false },
+{ title: 'Metadata forensics', note: 'The producer field names an image editor. Issuers normally export from document software.', src: 'File metadata · checked 19 Dec 2026', isPass: false, isWarn: false, isFail: true },
+{ title: 'Tamper detection', note: 'Font weight differs in one line of the quantity section. See the marked area.', src: 'Image analysis · checked 19 Dec 2026', isPass: false, isWarn: true, isFail: false },
+{ title: 'Content consistency', note: 'Quantities and totals add up. All dates are in order.', src: 'Text extraction · checked 19 Dec 2026', isPass: true, isWarn: false, isFail: false },
+{ title: 'Business verification', note: 'Company is active and its latest accounts were filed on time.', src: 'Public company register · checked 19 Dec 2026', isPass: true, isWarn: false, isFail: false },
+{ title: 'Sanctions and media', note: 'No sanctions or politically exposed person matches. No adverse news found.', src: 'Sanctions lists and news search · checked 19 Dec 2026', isPass: true, isWarn: false, isFail: false }
+];
+return {
+locked: !paid,
+unlocked: paid,
+selfHref: paid ? 'Action-unlocked.dc.html' : 'Action.dc.html',
+planName: paid ? 'Starter plan' : 'Pilot complete',
+planNote: paid ? '24 document checks and 5 business checks left this month.' : 'Choose a plan to unlock reports and run more checks.',
+docHeight: paid ? '580px' : '290px',
+restFilter: paid ? 'none' : 'blur(6px)',
+restSelect: paid ? 'auto' : 'none',
+restHidden: paid ? 'false' : 'true',
+openFindings: all.slice(0, 2),
+restFindings: all.slice(2),
+pending: d === null,
+approved: d === 'approve',
+requested: d === 'request',
+rejected: d === 'reject',
+approve: () => this.setState({ decision: 'approve' }),
+request: () => this.setState({ decision: 'request' }),
+reject: () => this.setState({ decision: 'reject' })
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "provider": "groq-vision",
+  "_comment": "AI analysis provider. 'groq-vision' = qwen/qwen3.8-27b, the Groq model that can actually SEE the document images (active). 'groq' = openai/gpt-oss-120b, which is text-only on Groq (key at ~/.secrets/groq.key). 'gufo' = the local text-only Qwen4. Document images are attached whenever the model accepts them; if a model refuses image input the analysis falls back to text-only automatically. Any field can be overridden with env vars LLM_PROVIDER, LLM_BASE_URL, LLM_MODEL, LLM_API_KEY.",
+  "profiles": {
+    "gufo": {
+      "base_url": "http://127.0.0.1:8080/v1",
+      "model": "Qwen4-35B-A3B-OBLITERATED",
+      "api_key": "",
+      "disable_thinking": true
+    },
+    "groq": {
+      "base_url": "https://api.groq.com/openai/v1",
+      "model": "openai/gpt-oss-120b",
+      "api_key_file": "~/.secrets/groq.key",
+      "disable_thinking": false
+    },
+    "groq-vision": {
+      "base_url": "https://api.groq.com/openai/v1",
+      "model": "qwen/qwen3.8-27b",
+      "api_key_file": "~/.secrets/groq.key",
+      "disable_thinking": false
+    }
+  }
+}

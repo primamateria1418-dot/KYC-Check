@@ -1,0 +1,15 @@
+# Local environment, caches and generated run data: not part of the source review.
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+cache/
+uploads/
+cases/
+reports/
+
+# Packed wireframe source and raw packed screens. The one readable design
+# reference (wireframe_screens/05_report_app.html) and a single synthetic
+# sample report are force-added explicitly.
+assay_wireframes.html
+wireframe_screens/

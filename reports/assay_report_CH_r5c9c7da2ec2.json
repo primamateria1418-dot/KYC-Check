@@ -1,0 +1,321 @@
+{
+  "report_id": "r5c9c7da2ec2",
+  "generated_utc": "2026-12-19 17:22:25 UTC",
+  "label": "Synthetic Swiss register extract",
+  "case_created_utc": "2026-12-19 17:22:25 UTC",
+  "decision_page": {
+    "verdict_band": "low",
+    "verdict_headline": "No red flags found",
+    "risk_score": 0,
+    "why": "Every check that could run came back clean or informational. This is not proof of authenticity, only that nothing here looks off.",
+    "recommended_action": "approve",
+    "counts": {
+      "fail": 0,
+      "warn": 0
+    },
+    "coverage": [
+      {
+        "layer": "File integrity and metadata forensics",
+        "state": "ran",
+        "detail": "1 file(s) hashed and type-checked."
+      },
+      {
+        "layer": "PDF structure forensics",
+        "state": "ran",
+        "detail": "Byte structure, revisions and metadata checked."
+      },
+      {
+        "layer": "Pixel tamper forensics (ELA, noise)",
+        "state": "couldn't run",
+        "detail": "Error Level Analysis needs a JPEG or PNG original; this batch has none."
+      },
+      {
+        "layer": "Text extraction (OCR or embedded text)",
+        "state": "ran",
+        "detail": "Text was extracted from the documents and fed to the validators."
+      },
+      {
+        "layer": "Content validators (IBAN, MRZ, dates, arithmetic)",
+        "state": "ran",
+        "detail": "Checksum and consistency validators ran on the extracted text."
+      },
+      {
+        "layer": "Jurisdiction detection",
+        "state": "ran",
+        "detail": "Detected Switzerland (high confidence) from the document text: Swiss UID (CHE-xxx.xxx.xxx) format; 'Zefix' / 'SHAB' / 'SOGC' / 'Handelsregister' reference; 'Switzerland' wording (Schweiz / Suisse / Svizzera); CHF / Swiss franc currency wording; 'company register' / 'commercial register' wording; Swiss company suffix (AG, GmbH, SA, Sàrl, SCA)."
+      },
+      {
+        "layer": "Cross-file consistency",
+        "state": "couldn't run",
+        "detail": "Only one file, nothing to compare."
+      },
+      {
+        "layer": "Online registry checks",
+        "state": "ran",
+        "detail": "GLEIF LEI, VIES VAT and OFAC SDN were queried. Companies House was skipped: the document is a Switzerland record and the UK register is the wrong authority for it. The matching regional register (Zefix (Swiss commercial register)) was run for this document; its finding states the outcome."
+      },
+      {
+        "layer": "Sanctions screening",
+        "state": "ran",
+        "detail": "Names screened against the cached OFAC SDN list."
+      },
+      {
+        "layer": "AI analyst",
+        "state": "couldn't run",
+        "detail": "No AI analyst opinion is attached to this case."
+      },
+      {
+        "layer": "Adverse media",
+        "state": "couldn't run",
+        "detail": "No adverse media source is configured for this tool."
+      }
+    ],
+    "top_findings": []
+  },
+  "findings": [
+    {
+      "check": "Audit hash",
+      "status": "info",
+      "what": "SHA-256 a5590e13a80ed16f56eb6cce37a7fe6d...",
+      "detail": "SHA-256 a5590e13a80ed16f56eb6cce37a7fe6d... recorded for the audit trail.",
+      "why": "The file's SHA-256 is recorded so the exact bytes reviewed can be re-verified later.",
+      "source": "SHA-256 of the stored file",
+      "timestamp": "2026-12-19 17:22:25 UTC",
+      "confidence": "high",
+      "resolution": "No action needed.",
+      "file": "doc.pdf",
+      "evidence": {
+        "image": null,
+        "bbox": null,
+        "raw_value": null,
+        "note": null
+      }
+    },
+    {
+      "check": "Authoring software",
+      "status": "info",
+      "what": "PDF Producer is ReportLab, not an editor.",
+      "detail": "PDF Producer is ReportLab, not an editor. Weight: weak. ReportLab is a Python PDF generation library. Raw value: ReportLab PDF Library - \\(opensource\\. System or library software produced or converted this file, and that alone does not mean the content was edited.",
+      "why": "The file's metadata names the software that produced it. The check categorises what it finds: a genuine image, PDF or design editor is a strong signal of editing, an office suite is moderate context, and a system export or library is weak context and is not called an editor. The finding names the specific tool and how strongly it weighs.",
+      "source": "PDF Producer / Creator metadata",
+      "timestamp": "2026-12-19 17:22:25 UTC",
+      "confidence": "high",
+      "resolution": "Ask the issuer for the file exactly as their system produced it.",
+      "file": "doc.pdf",
+      "evidence": {
+        "image": "C:\\Users\\Luke\\Hermes Projects\\KYC check\\uploads\\r5c9c7da2ec2\\evidence\\r5c9c7da2ec2\\doc_page_1.png",
+        "bbox": null,
+        "raw_value": "ReportLab PDF Library - \\(opensource\\",
+        "note": "Rendered first page of the document"
+      }
+    },
+    {
+      "check": "Companies House",
+      "status": "info",
+      "what": "Companies House (UK register) not run: the document appears to be a Switzerland record, the UK register is the wrong authority for it.",
+      "detail": "Companies House (UK register) not run: the document appears to be a Switzerland record, the UK register is the wrong authority for it. This check was skipped, not passed. The matching regional register for this document is Zefix (Swiss commercial register); see its findings for the outcome.",
+      "why": "The company name is checked against the UK register of companies. This check only runs when the document is a UK record, or when the jurisdiction could not be determined (then it runs as a labelled default). For a clearly non-UK document it is skipped with the reason stated, never presented as a pass.",
+      "source": "Companies House (UK register)",
+      "timestamp": "2026-12-19 17:22:25 UTC",
+      "confidence": "high",
+      "resolution": "Confirm the company number and status with Companies House.",
+      "file": null,
+      "evidence": {}
+    },
+    {
+      "check": "Cross-file consistency",
+      "status": "info",
+      "what": "Only one file carries readable names, nothing to compare yet.",
+      "detail": "Only one file carries readable names, nothing to compare yet.",
+      "why": "Documents submitted as one set should name the same people. A mismatch means either OCR misread something or the files belong to different people.",
+      "source": "Name comparison across the case files, cross-file",
+      "timestamp": "2026-12-19 17:22:25 UTC",
+      "confidence": "medium",
+      "resolution": "Confirm with the submitter that these files belong together.",
+      "file": null,
+      "evidence": {}
+    },
+    {
+      "check": "File type",
+      "status": "pass",
+      "what": "Content matches a PDF document.",
+      "detail": "Content matches a PDF document.",
+      "why": "The file's content does not match what its extension claims. Renamed files are a common way to disguise formats.",
+      "source": "Magic byte signature check",
+      "timestamp": "2026-12-19 17:22:25 UTC",
+      "confidence": "high",
+      "resolution": "Ask for the file in its original format.",
+      "file": "doc.pdf",
+      "evidence": {
+        "image": null,
+        "bbox": null,
+        "raw_value": null,
+        "note": null
+      }
+    },
+    {
+      "check": "OFAC sanctions",
+      "status": "pass",
+      "what": "'NESTLE S' has no close match in the OFAC SDN list (closest 67%).",
+      "detail": "'NESTLE S' has no close match in the OFAC SDN list (closest 67%).",
+      "why": "Names on the document are screened against the U.S. OFAC SDN list. A close match means the contact may be sanctioned; fuzzy matching also produces false positives, so a near miss is a hint, not a verdict.",
+      "source": "OFAC SDN list (cached)",
+      "timestamp": "2026-12-19 17:22:25 UTC",
+      "confidence": "medium",
+      "resolution": "Review the match manually; if it stands, stop and escalate.",
+      "file": null,
+      "evidence": {}
+    },
+    {
+      "check": "PDF revisions",
+      "status": "pass",
+      "what": "Single generation, no evidence of post-creation editing at the file level.",
+      "detail": "Single generation, no evidence of post-creation editing at the file level.",
+      "why": "Each extra generation marker means the file was re-saved after it was first written. Fine for a form, suspicious for a certificate.",
+      "source": "PDF byte structure (%%EOF generations)",
+      "timestamp": "2026-12-19 17:22:25 UTC",
+      "confidence": "medium",
+      "resolution": "Ask for the original file from the issuer.",
+      "file": "doc.pdf",
+      "evidence": {
+        "image": "C:\\Users\\Luke\\Hermes Projects\\KYC check\\uploads\\r5c9c7da2ec2\\evidence\\r5c9c7da2ec2\\doc_page_1.png",
+        "bbox": null,
+        "raw_value": null,
+        "note": "Rendered first page of the document"
+      }
+    },
+    {
+      "check": "Zefix (Swiss commercial register)",
+      "status": "pass",
+      "what": "'CHE105909036' resolves in Zefix (Swiss commercial register) to 'Nestlé S.A.' (UID CHE-105.909.036), seat: Vevey.",
+      "detail": "'CHE105909036' resolves in Zefix (Swiss commercial register) to 'Nestlé S.A.' (UID CHE-105.909.036), seat: Vevey. Register status: EXISTIEREND.",
+      "why": "The Swiss UID or company name is checked against Zefix, the index of the 26 cantonal commercial registers. A UID or name that does not resolve is a direct mismatch; a resolved entity is reported with its register status so an inactive entity is not read as active.",
+      "source": "Zefix, Swiss federal commercial register (live, keyless)",
+      "timestamp": "2026-12-19 17:22:25 UTC",
+      "confidence": "high",
+      "resolution": "Confirm the entity and UID against the Zefix entry or the cantonal commercial register extract.",
+      "file": null,
+      "evidence": {}
+    }
+  ],
+  "evidence_images": [
+    {
+      "path": "C:\\Users\\Luke\\Hermes Projects\\KYC check\\uploads\\r5c9c7da2ec2\\evidence\\r5c9c7da2ec2\\doc_page_1.png",
+      "file": "doc.pdf",
+      "kind": "page",
+      "bbox": null
+    }
+  ],
+  "claimed_versus_verified": [
+    {
+      "item": "Document jurisdiction",
+      "claimed": "Switzerland",
+      "verified": "Detected from the document text: Swiss UID (CHE-xxx.xxx.xxx) format; 'Zefix' / 'SHAB' / 'SOGC' / 'Handelsregister' reference; 'Switzerland' wording (Schweiz / Suisse / Svizzera); CHF / Swiss franc currency wording; 'company register' / 'commercial register' wording; Swiss company suffix (AG, GmbH, SA, Sàrl, SCA).",
+      "verdict": "match"
+    },
+    {
+      "item": "Company name",
+      "claimed": "NESTLE S.A.",
+      "verified": "The regional register for this document (Zefix (Swiss commercial register)) was queried, but this exact company name string produced no matching result; the lookup may have used the document's identifier, or the name is spelled differently in the register.",
+      "verdict": "couldn't check"
+    },
+    {
+      "item": "Swiss UID (CHE)",
+      "claimed": "CHE105909036",
+      "verified": "'CHE105909036' resolves in Zefix (Swiss commercial register) to 'Nestlé S.A.' (UID CHE-105.909.036), seat: Vevey. Register status: EXISTIEREND.",
+      "verdict": "match"
+    },
+    {
+      "item": "Directors / owners",
+      "claimed": "NESTLE S",
+      "verified": "Screened against the OFAC SDN list, no close match.",
+      "verdict": "match"
+    }
+  ],
+  "business": {
+    "registry_snapshot": {
+      "state": "checked",
+      "detail": "'CHE105909036' resolves in Zefix (Swiss commercial register) to 'Nestlé S.A.' (UID CHE-105.909.036), seat: Vevey. Register status: EXISTIEREND."
+    },
+    "jurisdiction": {
+      "detected": true,
+      "code": "CH",
+      "name": "Switzerland",
+      "confidence": "high",
+      "signals": [
+        "Swiss UID (CHE-xxx.xxx.xxx) format",
+        "'Zefix' / 'SHAB' / 'SOGC' / 'Handelsregister' reference",
+        "'Switzerland' wording (Schweiz / Suisse / Svizzera)",
+        "CHF / Swiss franc currency wording",
+        "'company register' / 'commercial register' wording",
+        "Swiss company suffix (AG, GmbH, SA, Sàrl, SCA)"
+      ],
+      "detail": "Detected Switzerland (high confidence) from the document text. The matching regional register for this document is Zefix (Swiss commercial register)."
+    },
+    "incorporation_date": "couldn't check: not present in the extracted documents or the registries queried for this case.",
+    "filings": "couldn't check: no filings source is configured for this tool.",
+    "directors_owners": {
+      "names": [
+        "NESTLE S"
+      ],
+      "ownership_trace": "Not available: no ownership or shareholder data was extracted, and no ownership registry was queried."
+    },
+    "sanctions_screening": {
+      "list": "OFAC SDN (U.S. Treasury)",
+      "list_version": "Cached copy dated 2026-12-19",
+      "names_screened": [
+        "NESTLE S"
+      ],
+      "results": [
+        {
+          "name": "NESTLE S",
+          "status": "pass",
+          "detail": "'NESTLE S' has no close match in the OFAC SDN list (closest 67%)."
+        }
+      ]
+    },
+    "adverse_media": {
+      "state": "couldn't check",
+      "detail": "No adverse media source is configured for this tool."
+    },
+    "possible_matches": []
+  },
+  "audit": {
+    "report_id": "r5c9c7da2ec2",
+    "label": "Synthetic Swiss register extract",
+    "files": [
+      {
+        "name": "doc.pdf",
+        "sha256": "a5590e13a80ed16f56eb6cce37a7fe6d4f837749c9715ea048c085342dcacfbd",
+        "size_bytes": 1543,
+        "received_utc": "2026-12-19 17:22:25 UTC",
+        "received_by": "not recorded"
+      }
+    ],
+    "counterparty": "not recorded",
+    "tools": {
+      "python": "3.12.13",
+      "pdfplumber": "0.11.11",
+      "pypdf": "7.4.1",
+      "Pillow": "13.0.0",
+      "reportlab": "5.1.3",
+      "ocr_engine": "rapid"
+    },
+    "lists": {
+      "OFAC SDN": "Cached copy dated 2026-12-19"
+    },
+    "decision": {
+      "tool_routing": "clean",
+      "tool_routing_label": "No red flags found",
+      "reason": "Every forensic check that could run came back clean or informational. This does not mean the document is genuine, only that nothing here looks off. For high value decisions, confirm with the issuer.",
+      "recorded_decision": null,
+      "decided_by": null,
+      "decided_utc": null,
+      "note": "A human decision is recorded below once it is made on the report page."
+    }
+  },
+  "llm_analysis": {
+    "available": false
+  },
+  "disclaimer": "This report is a risk assessment, not a guarantee of authenticity. Forensic checks give probabilities, not proof."
+}
