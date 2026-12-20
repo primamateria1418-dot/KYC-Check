@@ -1,0 +1,35 @@
+# Assay Check engine on Render.
+#
+# The public site, Stripe payments and intake live on Cloudflare Pages; this
+# service is only the Python verification engine (OCR, image forensics, registry
+# checks), which can't run on Cloudflare's edge. Mirror of the aria-agents
+# blueprint shape. Secrets are set in the Render dashboard (sync: false), never
+# committed. llm_config.json IS committed and supplies the groq-vision profile
+# (provider, base_url, model), so only LLM_API_KEY is needed here.
+services:
+  - type: web
+    name: assay-check
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn kyccheck.server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      # AI analyst key (groq). Provider/base_url/model come from llm_config.json.
+      - key: LLM_API_KEY
+        sync: false
+      # OpenSanctions PEP + sanctions cross-check.
+      - key: OPENSANCTIONS_API_KEY
+        sync: false
+      # OUP Studio Supabase capture (same project as Datawealth CRM).
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      # Brevo confirmation email (double opt-in).
+      - key: BREVO_API_KEY
+        sync: false
+      # Public base URL for the confirmation and report links in emails. Set to
+      # the Render service URL once it exists, e.g. https://assay-check.onrender.com
+      - key: PUBLIC_BASE_URL
+        sync: false

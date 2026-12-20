@@ -216,8 +216,16 @@ async def analyze(label: str = Form(""), online: bool = Form(False),
         if supabase_status.get("enabled") and supabase_status.get("submission_id"):
             cases.save_case(case)  # persist the supabase reference on the case
 
+    # Double opt-in confirmation email, when the submitter gave an address.
+    # A mail failure is reported, never raised, so it can't break the analysis.
+    email_status = None
+    if submitter_email.strip():
+        from . import email_send
+        email_status = email_send.send_confirmation(case, submitter_email.strip())
+        cases.save_case(case)  # persist the confirmation token on the case
+
     return {"case_id": case_id, "risk_score": case["risk_score"], "routing": case["routing"],
-            "supabase": supabase_status}
+            "supabase": supabase_status, "email": email_status}
 
 
 @app.get("/case/{case_id}", response_class=HTMLResponse)
@@ -290,3 +298,27 @@ async def case_decision_post(case_id: str, request: Request):
     }
     cases.save_case(case)
     return {"case_id": case_id, "decision": case["decision"]}
+
+
+@app.get("/confirm/{case_id}", response_class=HTMLResponse)
+def confirm_email(case_id: str, t: str = ""):
+    """Double opt-in step two: verify the token, mark the address confirmed and
+    deliver the report links by email."""
+    case = cases.load_case(case_id)
+    token = case.get("email_confirm_token") if case else None
+    if not token or token != t:
+        return HTMLResponse(
+            "<div style='font-family:Arial,sans-serif;color:#0f1a16;max-width:560px;"
+            "margin:48px auto'><h2>Link not valid</h2><p>That confirmation link is "
+            "not valid, or it has already been used.</p></div>",
+            status_code=400)
+    if not case.get("email_confirmed"):
+        case["email_confirmed"] = True
+        cases.save_case(case)
+        from . import email_send
+        email_send.send_report(case, case.get("submitted_by", ""))
+    return HTMLResponse(
+        "<div style='font-family:Arial,sans-serif;color:#0f1a16;max-width:560px;"
+        "margin:48px auto'><h2>Email confirmed</h2><p>Thanks, your address is "
+        "confirmed and your report links are on their way to your inbox.</p>"
+        "<p><a href='/case/" + case_id + "'>Open your report now</a></p></div>")
