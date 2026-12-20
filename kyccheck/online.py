@@ -232,6 +232,121 @@ def sanctions_screen(names):
     return findings
 
 
+# ------------------------------------------------- OpenSanctions PEP + sanctions
+
+_OS_API = "https://api.opensanctions.org"
+
+
+def _os_key():
+    key = os.environ.get("OPENSANCTIONS_API_KEY", "").strip()
+    if key:
+        return key
+    path = os.path.expanduser("~/.secrets/opensanctions.key")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            return f.read().strip()
+    return None
+
+
+def _os_match(query_body):
+    """One /match/default query-by-example call. Returns the results list, or
+    None when the service could not be reached or is not configured."""
+    key = _os_key()
+    if not key:
+        return None
+    body = {"queries": {"q": query_body}}
+    data, err = _request_json(
+        _OS_API + "/match/default", method="POST", body=body,
+        headers={"Authorization": "ApiKey " + key,
+                 "Content-Type": "application/json"})
+    if err or not data:
+        return None
+    try:
+        return data["responses"]["q"]["results"]
+    except (KeyError, TypeError):
+        return None
+
+
+def _os_judge(name, results):
+    """Turn the OpenSanctions /match results for one name into a finding.
+    A close match is a 'possible match' with the reason attached, never a
+    silent accept or drop. An unreachable service is an honest 'not a pass'."""
+    check = "PEP and sanctions cross-check"
+    if results is None:
+        return [Finding(
+            check, "info",
+            f"OpenSanctions could not be reached for '{name}'. This layer did not "
+            "run, it is not a pass.")]
+    if not results:
+        return [Finding(
+            check, "pass",
+            f"'{name}' has no close match in the OpenSanctions database "
+            "(politically exposed persons, sanctions, crime and disqualifications).")]
+    best = results[0]
+    score = best.get("score") or 0.0
+    caption = best.get("caption") or "?"
+    props = best.get("properties") or {}
+    topics = props.get("topics") or []
+    datasets = best.get("datasets") or []
+    if score < 0.8:
+        return [Finding(
+            check, "pass",
+            f"'{name}' has no strong OpenSanctions match (closest '{caption}' "
+            f"at {score:.0%}).")]
+    sanction = any("sanction" in d for d in datasets)
+    pep = any(t.startswith("role.pep") or t.startswith("role.pol")
+              or t.startswith("role.gov") for t in topics)
+    crime = any(t.startswith("crime") for t in topics)
+    if sanction:
+        status, why = "fail", "appears on a sanctions list"
+    elif pep:
+        status, why = "warn", "is a politically exposed person or office holder"
+    elif crime:
+        status, why = "warn", "has a crime or enforcement record"
+    else:
+        status, why = "info", "is a known entity with no risk flags"
+    sig = ", ".join(topics[:4]) if topics else (", ".join(datasets[:4]) or "none")
+    return [Finding(
+        check, status,
+        f"'{name}' is a possible match to '{caption}' ({score:.0%}), which {why}. "
+        f"Signals: {sig}. Fuzzy matching produces false positives, verify this "
+        "manually before acting on it.")]
+
+
+def opensanctions_screen(people, companies):
+    """Screen extracted principals and companies against OpenSanctions for PEP,
+    sanctions and crime flags. Honestly disabled until an API key exists; a
+    skipped layer is reported as 'did not run', never as a pass."""
+    check = "PEP and sanctions cross-check"
+    if not _os_key():
+        return [Finding(
+            check, "info",
+            "OpenSanctions PEP and sanctions cross-check skipped: no API key "
+            "configured. Add a key to ~/.secrets/opensanctions.key or set "
+            "OPENSANCTIONS_API_KEY. This layer did not run, it is not a pass.")]
+    findings = []
+    screened = 0
+    for name in list(people)[:6]:
+        parts = name.split()
+        if len(parts) < 2:
+            continue
+        # Last token is the surname, everything before it the given names.
+        query = {"schema": "Person",
+                 "properties": {"firstName": [" ".join(parts[:-1])],
+                                "lastName": [parts[-1]]}}
+        findings.extend(_os_judge(name, _os_match(query)))
+        screened += 1
+    for comp in list(companies)[:3]:
+        findings.extend(_os_judge(
+            comp, _os_match({"schema": "Company", "properties": {"name": [comp]}})))
+    if not findings:
+        findings.append(Finding(
+            check, "info",
+            "No principals or companies were extracted to screen against "
+            "OpenSanctions."))
+    return findings
+
+
 # -------------------------------------------------------- Companies House
 
 def _ch_key():
@@ -832,4 +947,7 @@ def run_online_checks(leis, vats, companies, people, jurisdiction=None, region_i
 
     for person in people[:6]:
         findings.extend(sanctions_screen([person]))
+
+    # OpenSanctions PEP + sanctions cross-check runs globally, beside OFAC.
+    findings.extend(opensanctions_screen(people, companies))
     return findings

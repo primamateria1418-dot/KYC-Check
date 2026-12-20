@@ -52,6 +52,15 @@ _REGIONAL_CHECK_NAMES = set(_REGIONAL_CHECK_BY_CODE.values())
 # Per-check enrichment: why it matters in plain words, a confidence level and
 # what would resolve it. The detail string carries the raw evidence.
 _CHECK_META = {
+    "PEP and sanctions cross-check": dict(
+        why="The name is screened against OpenSanctions, an aggregate of politically "
+            "exposed person, sanctions, crime and disqualification records from many "
+            "official and open sources. A close match is a possible hit to review, "
+            "not proof, because fuzzy name matching produces false positives.",
+        confidence="medium",
+        resolution="Verify the matched person or company manually against the cited "
+                   "source, and confirm it is the same individual, before acting.",
+        source="OpenSanctions /match API"),
     "Error Level Analysis": dict(
         why="A contiguous region recompresses differently from the rest of the image. "
             "That is the signature of a pasted or edited area, though scans and "
@@ -516,6 +525,24 @@ def _coverage(case):
     else:
         add("Sanctions screening", "couldn't run",
             "Online checks did not run, or no person names were detected.")
+    os_findings = [f for f in case.get("online_findings", [])
+                   if f.get("check") == "PEP and sanctions cross-check"]
+    os_ran = any(
+        not ("no API key" in f.get("detail", "")
+             or "could not be reached" in f.get("detail", "")
+             or "No principals or companies were extracted" in f.get("detail", ""))
+        for f in os_findings)
+    if os_ran:
+        add("PEP and sanctions cross-check", "ran",
+            "Extracted principals and companies were screened against OpenSanctions "
+            "(politically exposed persons, sanctions, crime and disqualification "
+            "records). Possible matches are listed with the reason, never silently "
+            "accepted.")
+    else:
+        add("PEP and sanctions cross-check", "couldn't run",
+            "The OpenSanctions PEP and sanctions cross-check did not produce results "
+            "for this case (no API key, service unreachable, or nothing to screen). "
+            "This is not a pass.")
     if llm.get("available"):
         add("AI analyst", "ran", f"Analyst opinion from {llm.get('provider')}/{llm.get('model')}.")
     else:
