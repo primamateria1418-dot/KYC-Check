@@ -52,6 +52,21 @@ def _mrz_check_digit(chars):
     return total % 10
 
 
+def _td2_check_digits_ok(td2):
+    """True when a 44-character passport MRZ second line carries correct ICAO
+    9303 check digits for the document number, date of birth, expiry and
+    personal number fields."""
+    if len(td2) != 44:
+        return False
+    for cd_pos, payload in ((9, td2[0:9]), (19, td2[13:19]),
+                            (27, td2[21:27]), (42, td2[28:42])):
+        computed = _mrz_check_digit(payload)
+        cd = td2[cd_pos]
+        if computed is None or not cd.isdigit() or computed != int(cd):
+            return False
+    return True
+
+
 def _check_mrz(lines):
     findings = []
     candidates = [ln.strip().upper().replace(" ", "") for ln in lines if ln.strip()]
@@ -62,56 +77,99 @@ def _check_mrz(lines):
     if not mrz_lines:
         return findings
 
+    # Document number printed in the visual zone (1-2 letters + 6-9 digits),
+    # e.g. a US passport number such as A36144055.
+    visual_docs = []
+    mrz_set = set(mrz_lines)
+    for ln in lines:
+        up = ln.strip().upper()
+        if up in mrz_set or "<" in up:
+            continue
+        for m in re.finditer(r"\b([A-Z]{1,2}\d{6,9})\b", up):
+            if m.group(1) not in visual_docs:
+                visual_docs.append(m.group(1))
+
     personal_number = None
     for i, ln in enumerate(mrz_lines):
-        if ln.startswith("P<") and i + 1 < len(mrz_lines):
-            second = mrz_lines[i + 1]
-            if len(second) < 44 and len(second) >= 28:
-                second = second.ljust(44, "<")
-            problems = []
-            # Personal number check digit at index 9, DOB check at 19, expiry check at 27.
-            checks = [(9, second[0:9]), (19, second[13:19]), (27, second[21:27])]
-            for pos, payload in checks:
-                if pos >= len(second):
-                    continue
-                expected = second[pos]
-                computed = _mrz_check_digit(payload)
-                if computed is not None and expected.isdigit() and computed != int(expected):
-                    problems.append(f"position {pos}")
-            if problems:
+        if not ln.startswith("P<"):
+            continue
+        td2 = None
+        for j in range(i + 1, len(mrz_lines)):
+            if is_mrz(mrz_lines[j]):
+                td2 = mrz_lines[j]
+                break
+        if td2 is None:
+            continue
+
+        # ICAO 9303 fixes the passport MRZ second line at exactly 44 characters.
+        # A 43-character line whose document number is missing its leading
+        # character while the check digit for the full printed number is still
+        # present is the signature of a retyped or regenerated MRZ: an issuing
+        # authority does not drop a character from its own MRZ and keep the
+        # check digit valid.
+        work = td2
+        if len(td2) != 44:
+            restored, matched_vd = None, None
+            if len(td2) == 43:
+                for vd in visual_docs:
+                    body = vd[1:]
+                    if body and td2.startswith(body) and _td2_check_digits_ok(vd[0] + td2):
+                        restored, matched_vd = vd[0] + td2, vd
+                        break
+            if restored:
+                cd_pos = len(matched_vd) - 1
                 findings.append(Finding(
-                    "MRZ check digits", "fail",
-                    "Machine readable zone check digits do not match the data "
-                    f"({', '.join(problems)}). Typed or regenerated MRZs usually fail here."))
-            else:
+                    "MRZ structure", "fail",
+                    f"MRZ line 2 is {len(td2)} characters; ICAO 9303 requires 44. The "
+                    f"document number is missing its leading '{matched_vd[0]}': the MRZ "
+                    f"reads '{matched_vd[1:]}' plus check digit {td2[cd_pos]}, which is "
+                    f"exactly the check digit of the printed number {matched_vd}. Restoring "
+                    f"'{matched_vd[0]}' produces a valid 44-character MRZ with every check "
+                    "digit correct, so this MRZ was retyped or regenerated rather than "
+                    "printed by the issuing authority."))
+                personal_number = restored[0:9].replace("<", "").strip()
+                break
+            findings.append(Finding(
+                "MRZ structure", "fail",
+                f"MRZ line 2 is {len(td2)} characters; ICAO 9303 requires 44. The machine "
+                "readable zone does not match the international standard."))
+
+        if len(work) == 44:
+            if _td2_check_digits_ok(work):
                 findings.append(Finding(
                     "MRZ check digits", "pass",
                     "Machine readable zone check digits are consistent."))
-            personal_number = second[0:9].replace("<", "").strip()
-            break
-
-    # Visual zone document number must agree with the MRZ personal number.
-    if personal_number:
-        doc_numbers = set()
-        mrz_set = set(mrz_lines)
-        for ln in lines:
-            up = ln.strip().upper()
-            if up in mrz_set or "<" in up:
-                continue
-            for m in re.finditer(r"\b([A-Z]{2}\d{6,9})\b", up):
-                doc_numbers.add(m.group(1))
-        if doc_numbers:
-            if personal_number in doc_numbers:
-                findings.append(Finding(
-                    "MRZ vs visual zone", "pass",
-                    "The document number in the visual zone matches the MRZ."))
             else:
-                findings.append(Finding(
-                    "MRZ vs visual zone", "fail",
-                    "The document number printed in the visual zone ("
-                    + ", ".join(sorted(doc_numbers))
-                    + f") does not match the MRZ personal number ({personal_number}). "
-                    "One of the two was regenerated or swapped."))
+                problems = []
+                for cd_pos, payload, name in ((9, work[0:9], "document number"),
+                                              (19, work[13:19], "date of birth"),
+                                              (27, work[21:27], "expiry"),
+                                              (42, work[28:42], "personal number")):
+                    computed = _mrz_check_digit(payload)
+                    cd = work[cd_pos]
+                    if computed is None or not cd.isdigit() or computed != int(cd):
+                        problems.append(name)
+                if problems:
+                    findings.append(Finding(
+                        "MRZ check digits", "fail",
+                        "MRZ check digits do not match the data (" + ", ".join(problems) +
+                        "). A typed or regenerated MRZ usually fails here."))
+        personal_number = work[0:9].replace("<", "").strip()
+        break
+
+    # The document number in the visual zone must agree with the MRZ.
+    if personal_number and visual_docs:
+        if personal_number in visual_docs:
+            findings.append(Finding(
+                "MRZ vs visual zone", "pass",
+                "The document number in the visual zone matches the MRZ."))
+        else:
+            findings.append(Finding(
+                "MRZ vs visual zone", "fail",
+                "The document number printed in the visual zone ("
+                + ", ".join(sorted(visual_docs))
+                + f") does not match the MRZ document number ({personal_number}). "
+                "One of the two was regenerated or swapped."))
     return findings
 
 

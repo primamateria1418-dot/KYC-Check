@@ -218,6 +218,25 @@ def _run_single_file(path, evidence_dir):
         if text.strip():
             ocr_result = {"available": True, "text": text,
                           "lines": text.splitlines(), "reason": "Embedded PDF text."}
+        elif page_images:
+            # Scanned PDF (no text layer): OCR the rendered page images so the
+            # text-dependent checks have something to read. Without this a scanned
+            # document was completely blind: no names reached the sanctions screen,
+            # no MRZ reached the validator, and no consistency check was possible.
+            ocr_lines, ocr_parts, ocr_boxes = [], [], []
+            for pi in page_images:
+                try:
+                    r = ocr.ocr_image(pi)
+                except Exception:  # noqa: BLE001
+                    continue
+                if r.get("available") and r.get("text", "").strip():
+                    ocr_parts.append(r["text"])
+                    ocr_lines.extend(r.get("lines", []))
+                    ocr_boxes.extend(r.get("boxes", []))
+            if ocr_lines:
+                ocr_result = {"available": True, "text": "\n".join(ocr_parts),
+                              "lines": ocr_lines, "boxes": ocr_boxes,
+                              "reason": "OCR of scanned PDF pages."}
     elif kind in ("jpeg", "png", "webp", "tiff", "bmp", "heic"):
         img_meta, img_findings = image_forensics.analyze_image(path, evidence_dir=evidence_dir)
         findings.extend(img_findings)

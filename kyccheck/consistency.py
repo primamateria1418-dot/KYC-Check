@@ -96,6 +96,23 @@ def _looks_like_person_name(text):
     return True
 
 
+# A line that is a person-name field label, including the multilingual passport
+# forms this tool meets in scanned IDs ("Surname/Nom/Apellidos",
+# "Given names/Prenoma/Nombres", "Name(s) of Account Signatory"). Lines that are
+# clearly a different field (number, country, type, date, ...) are excluded.
+_FIELD_LABEL_RE = re.compile(
+    r"\b(?:name|signator(?:y|ies)|surname|given\s+names?|family\s+name"
+    r"|first\s*name|last\s*name|middle\s+name)\b", re.IGNORECASE)
+_NON_NAME_FIELD_RE = re.compile(
+    r"\b(?:number|no|country|type|date|expiry|expires|expiration|birth"
+    r"|sex|gender|nationality|authority|code|issuing|issue|place|business"
+    r"|activity|address|email|phone|tel|fax)\b", re.IGNORECASE)
+
+
+def _looks_like_field_label(line):
+    return bool(_FIELD_LABEL_RE.search(line)) and not _NON_NAME_FIELD_RE.search(line)
+
+
 def extract_names(lines):
     """Pull candidate PERSON names out of OCR text lines.
 
@@ -112,7 +129,9 @@ def extract_names(lines):
         if not stripped:
             continue
         # Label on one line, value on the next: how OCR usually returns forms.
-        if _PERSON_LABEL_LINE_RE.match(stripped) and i + 1 < len(lines):
+        # Also accepts multilingual passport field labels such as
+        # "Surname/Nom/Apellidos" and "Name(s) of Account Signatory".
+        if (_PERSON_LABEL_LINE_RE.match(stripped) or _looks_like_field_label(stripped)) and i + 1 < len(lines):
             nxt = _clean_person_name(lines[i + 1].strip())
             if nxt and _looks_like_person_name(nxt) and not _looks_like_company(nxt):
                 names.append(nxt)
