@@ -61,6 +61,16 @@ _CHECK_META = {
         resolution="Verify the matched person or company manually against the cited "
                    "source, and confirm it is the same individual, before acting.",
         source="OpenSanctions /match API"),
+    "Adverse media": dict(
+        why="Public news is searched for adverse mentions of each extracted "
+            "principal. The search matches on the name string, so for a common "
+            "name the hits can be different people. Every hit is a lead to "
+            "verify, shown with its link, and is never silently accepted or "
+            "dropped.",
+        confidence="low",
+        resolution="Open each linked headline and confirm it is about the same "
+                   "person before treating it as adverse.",
+        source="Google News RSS search (keyless)"),
     "Error Level Analysis": dict(
         why="A contiguous region recompresses differently from the rest of the image. "
             "That is the signature of a pasted or edited area, though scans and "
@@ -548,7 +558,22 @@ def _coverage(case):
     else:
         add("AI analyst", "couldn't run",
             (llm.get("reason") or "No AI analyst opinion is attached to this case."))
-    add("Adverse media", "couldn't run", "No adverse media source is configured for this tool.")
+    am_findings = [f for f in case.get("online_findings", [])
+                   if f.get("check") == "Adverse media"]
+    am_ran_cov = any(
+        not ("could not be reached" in f.get("detail", "")
+             or "No principals were extracted" in f.get("detail", ""))
+        for f in am_findings)
+    if am_ran_cov:
+        add("Adverse media", "ran",
+            "Public news was searched for adverse mentions of each extracted "
+            "principal. Hits are presented as leads to verify, with their links, "
+            "never silently accepted or dropped.")
+    else:
+        add("Adverse media", "couldn't run",
+            "The adverse media news search did not produce results for this case "
+            "(news service unreachable, or no principals to screen). This is not "
+            "a pass.")
     return cov
 
 
@@ -753,6 +778,25 @@ def build_report(case):
                     "licence search) is not wired for live lookup, so no regional "
                     "registry snapshot exists for this case.")
     ofac_findings = [f for f in case.get("online_findings", []) if f.get("check") == "OFAC sanctions"]
+    am_findings = [f for f in case.get("online_findings", [])
+                   if f.get("check") == "Adverse media"]
+    am_ran = any(
+        not ("could not be reached" in f.get("detail", "")
+             or "No principals were extracted" in f.get("detail", ""))
+        for f in am_findings)
+    am_flagged = sum(1 for f in am_findings if f.get("status") == "warn")
+    if not am_ran:
+        am_detail = ("The adverse media news search did not produce results for "
+                     "this case (news service unreachable, or no principals to "
+                     "screen). This is not a pass.")
+    elif am_flagged:
+        am_detail = (f"Public news was searched for each extracted principal. "
+                     f"{am_flagged} of them have adverse-signal leads to verify; "
+                     "the links are in the findings above. The search matches on "
+                     "the name only, so confirm each lead is the same person.")
+    else:
+        am_detail = ("Public news was searched for each extracted principal; no "
+                     "adverse signals were found in the results.")
     fuzzy = []
     for f in ofac_findings:
         if f.get("status") in ("warn", "fail"):
@@ -818,8 +862,8 @@ def build_report(case):
                         for f in ofac_findings],
         },
         "adverse_media": {
-            "state": "couldn't check",
-            "detail": "No adverse media source is configured for this tool.",
+            "state": "checked" if am_ran else "couldn't check",
+            "detail": am_detail,
         },
         "possible_matches": fuzzy,
     }

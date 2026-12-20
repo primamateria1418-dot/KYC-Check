@@ -302,7 +302,7 @@ def render_report(case):
         </div>
         <div class='biz-block'>
           <div class='biz-title'>Adverse media</div>
-          <div class='biz-state state-couldnt'>couldn't check</div>
+          <div class='biz-state state-{'ran' if biz['adverse_media']['state'] == 'checked' else 'couldnt'}'>{html.escape(biz['adverse_media']['state'])}</div>
           <div class='biz-detail'>{html.escape(biz['adverse_media']['detail'])}</div>
         </div>
       </div>

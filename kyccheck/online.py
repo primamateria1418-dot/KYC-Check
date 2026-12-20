@@ -347,6 +347,125 @@ def opensanctions_screen(people, companies):
     return findings
 
 
+# ------------------------------------------------------------- Adverse media
+
+# Words that make a headline worth showing a KYC reviewer. A hit is a lead to
+# verify, never a verdict on its own.
+_ADVERSE_TERMS = (
+    "arrest", "arrested", "charged", "charges", "fraud", "lawsuit", "sued",
+    "investigation", "investigate", "investigates", "probe", "bankruptcy",
+    "bankrupt", "conviction", "convicted", "guilty", "fined", "fine",
+    "sanction", "sanctioned", "allegation", "allegations", "accused",
+    "accusation", "crackdown", "settlement", "misappropriation",
+    "embezzlement", "bribe", "bribes", "money laundering", "laundering",
+    "default", "defaulted", "dispute", "criminal", "felony", "indictment",
+    "indicted", "pleaded", "injunction", "receivership", "liquidation",
+    "seized", "forfeit", "penalty", "violat",
+)
+
+# A browser UA: Google serves the RSS feed to normal clients and can throttle
+# or 403 an obvious script UA.
+_NEWS_UA = {"User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                           "AppleWebKit/537.36 (KHTML, like Gecko) "
+                           "Chrome/120.0 Safari/537.36")}
+
+
+def _news_rss_items(query, timeout=None, retries=2):
+    """Google News RSS search, keyless. Returns a list of {title, link, date}
+    dicts, or None when the feed could not be reached. None means 'did not
+    run', never 'no news', so a network fault is never reported as a clean
+    result."""
+    import xml.etree.ElementTree as ET
+    url = ("https://news.google.com/rss/search?q="
+           + urllib.parse.quote(query) + "&hl=en-US&gl=US&ceid=US:en")
+    last_err = "unknown error"
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, headers=dict(_NEWS_UA))
+            with urllib.request.urlopen(req, timeout=timeout or _TIMEOUT) as resp:
+                raw = resp.read().decode("utf-8", "replace")
+            root = ET.fromstring(raw)
+            items = []
+            for item in root.iter("item"):
+                title = (item.findtext("title") or "").strip()
+                link = (item.findtext("link") or "").strip()
+                date = (item.findtext("pubDate") or "").strip()
+                if title:
+                    # Google News appends " - Source". Scan and show the headline
+                    # only, so a source name like finews.com can't trip a keyword
+                    # like "fine" and flag a neutral story as adverse.
+                    headline = title.rsplit(" - ", 1)[0].strip() or title
+                    # House rule: no em or en dashes anywhere in the report, even
+                    # inside a quoted headline. Normalise to a plain hyphen.
+                    headline = headline.replace("\u2014", "-").replace("\u2013", "-")
+                    items.append({"title": headline, "link": link, "date": date})
+            return items
+        except OSError as exc:
+            last_err = f"{type(exc).__name__}: {exc}"
+        except ET.ParseError:
+            last_err = "unparseable feed"
+        time.sleep(1.5 * (attempt + 1))
+    return None
+
+
+def adverse_media_screen(people):
+    """Search public news for adverse mentions of each principal (keyless).
+    News search matches on the name string only, so for a common name the hits
+    can be different people; every hit is therefore presented as a lead to
+    verify, with its link, and never silently accepted or dropped. An
+    unreachable search is an honest 'did not run', never a pass."""
+    check = "Adverse media"
+    findings = []
+    screened = 0
+    for name in list(people)[:4]:
+        parts = name.split()
+        if len(parts) < 2:
+            continue
+        items = _news_rss_items(name)
+        screened += 1
+        if items is None:
+            findings.append(Finding(
+                check, "info",
+                f"News search for '{name}' could not be reached. This layer did "
+                "not run, it is not a pass."))
+            continue
+        if not items:
+            findings.append(Finding(
+                check, "pass",
+                f"No public news mentions of '{name}' were found."))
+            continue
+        flagged = []
+        for it in items:
+            low = " " + it["title"].lower() + " "
+            hit = next((t for t in _ADVERSE_TERMS if t in low), None)
+            if hit:
+                flagged.append((it, hit))
+        if flagged:
+            shown = []
+            for it, hit in flagged[:2]:
+                line = f"'{it['title']}' ({it['link'] or 'no link'})"
+                shown.append(line)
+            more = len(flagged) - len(shown)
+            detail = (f"'{name}': {len(flagged)} news headline(s) carry an adverse "
+                      "signal, for example " + "; ".join(shown) + ". ")
+            if more > 0:
+                detail += f"{more} more flagged. "
+            detail += ("News search matches on the name only, so for a common name "
+                       "these may be different people. Treat each as a lead and "
+                       "verify before acting.")
+            findings.append(Finding(check, "warn", detail))
+        else:
+            findings.append(Finding(
+                check, "info",
+                f"'{name}': {len(items)} public news mention(s) found, none with "
+                "an obvious adverse signal. Skim the top links to be sure."))
+    if not findings:
+        findings.append(Finding(
+            check, "info",
+            "No principals were extracted to screen for adverse media."))
+    return findings
+
+
 # -------------------------------------------------------- Companies House
 
 def _ch_key():
@@ -950,4 +1069,7 @@ def run_online_checks(leis, vats, companies, people, jurisdiction=None, region_i
 
     # OpenSanctions PEP + sanctions cross-check runs globally, beside OFAC.
     findings.extend(opensanctions_screen(people, companies))
+
+    # Adverse media: public news mentions of each principal, keyless.
+    findings.extend(adverse_media_screen(people))
     return findings
