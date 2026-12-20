@@ -270,9 +270,24 @@ function totalMatched(a, b) {
 let SDN_CACHE = null; // per-isolate cache of { at, entries }
 
 async function sdnFetchFresh() {
-  const resp = await fetch(OFAC_CSV, { headers: UA });
-  if (!resp.ok) throw new Error('HTTP ' + resp.status);
-  return await resp.text();
+  // The canonical treasury.gov URL now redirects to Treasury's new sanctions
+  // list service. Try the current direct endpoint first, then the legacy one,
+  // and surface which source failed so the report stays honest.
+  const sources = [
+    'https://sanctionslistservice.ofac.treas.gov/api/publicationpreview/exports/sdn.csv',
+    OFAC_CSV,
+  ];
+  let lastErr = 'no attempt made';
+  for (const url of sources) {
+    try {
+      const resp = await fetch(url, { headers: UA });
+      if (resp.ok) return await resp.text();
+      lastErr = 'HTTP ' + resp.status + ' from ' + url;
+    } catch (e) {
+      lastErr = String((e && e.message) || e) + ' from ' + url;
+    }
+  }
+  throw new Error(lastErr);
 }
 
 async function sdnNames() {
