@@ -289,7 +289,9 @@ async function sdnNames() {
   if (!raw) {
     try {
       raw = await sdnFetchFresh();
+      globalThis.__sdnErr = '';
     } catch (e) {
+      globalThis.__sdnErr = 'download failed: ' + String((e && e.message) || e);
       raw = null;
     }
   }
@@ -354,10 +356,11 @@ async function ofacScreen(names) {
   const entries = await sdnNames();
   if (!entries || !entries.length) {
     out.ran = false;
-    out.detail = 'OFAC SDN list unavailable: the list could not be downloaded.';
+    const why = globalThis.__sdnErr || 'the list downloaded but no SDN names were parsed from it';
+    out.detail = 'OFAC SDN list unavailable: ' + why + '.';
     out.findings.push(finding(check, 'info',
-      'OFAC SDN list unavailable: the list could not be downloaded from the US Treasury. ' +
-      'Sanctions were not checked. This layer did not run, it is not a pass.', source));
+      'OFAC SDN list unavailable (' + why + '). Sanctions were not checked. ' +
+      'This layer did not run, it is not a pass.', source));
     return out;
   }
   out.detail = 'OFAC SDN list loaded (' + entries.length + ' entries), fuzzy matched.';
@@ -1235,6 +1238,10 @@ async function groqCall(env, userContent, maxTokens) {
         // A 400 while image blocks were sent means this model will not take
         // vision input; the caller retries text-only.
         if (resp.status === 400) return { content: null, err: lastErr, visionRejected: true, raw };
+        // 401/403 are permanent (bad or unauthorized key); retrying only wastes time.
+        if (resp.status === 401 || resp.status === 403) {
+          return { content: null, err: 'Groq rejected the API key (HTTP ' + resp.status + '): ' + String(raw).slice(0, 160) };
+        }
         lastErr = 'HTTP ' + resp.status + ': ' + String(raw).slice(0, 200);
       }
     } catch (e) {
@@ -1260,31 +1267,35 @@ async function llmAnalyst(env, body) {
   const prompt = buildLlmPrompt(body);
   const images = (body.page_images || []).slice(0, 4);
   let content;
+  let lastErr = '';
   if (images.length) {
     const contentBlocks = [{ type: 'text', text: prompt }];
     for (const u of images) contentBlocks.push({ type: 'image_url', image_url: { url: u } });
     const r = await groqCall(env, contentBlocks);
+    lastErr = r.err || lastErr;
     if (r.content != null) {
       content = r.content;
     } else if (r.visionRejected) {
       // Model is text-only; fall back so the analysis still runs.
       const r2 = await groqCall(env, prompt);
+      lastErr = r2.err || lastErr;
       content = r2.content;
     } else {
       content = null;
     }
   } else {
     const r = await groqCall(env, prompt);
+    lastErr = r.err || lastErr;
     content = r.content;
   }
   if (content == null) {
     return {
       analysis: null,
       findings: [finding(check, 'info',
-        'AI analyst pass did not run (the Groq call failed: invalid key, ' +
-        'service unreachable, or an error response). This layer did not run, ' +
-        'it is not a pass.', source)],
-      coverage: coverage(check, false, 'Groq call failed, layer did not run')
+        'AI analyst pass did not run (the Groq call failed' +
+        (lastErr ? ': ' + lastErr : '') +
+        '). This layer did not run, it is not a pass.', source)],
+      coverage: coverage(check, false, lastErr ? 'Groq call failed: ' + lastErr : 'Groq call failed, layer did not run')
     };
   }
   const cleaned = sanitizeText(String(content).trim());
