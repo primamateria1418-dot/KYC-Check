@@ -309,6 +309,22 @@ def render_report(case):
       {fuzzy_html}
     </section>"""
 
+    # What this check did not verify (consolidated limits). The coverage table
+    # shows which layers ran; this is the reader's single place to see the
+    # boundaries of the assessment and the step that resolves most of them.
+    lim = rep.get("limitations") or {}
+    lim_items = lim.get("items") or []
+    if lim_items:
+        lim_lis = "".join(f"<li>{html.escape(x)}</li>" for x in lim_items)
+        limitations_html = f"""
+    <section class='card'>
+      <h2>What this check did not verify</h2>
+      <ul class='limits'>{lim_lis}</ul>
+      <div class='biz-detail'>{html.escape(lim.get('resolution', ''))}</div>
+    </section>"""
+    else:
+        limitations_html = ""
+
     # Audit and integrity.
     audit = rep["audit"]
     files_rows = "".join(
@@ -471,6 +487,8 @@ def render_report(case):
   .biz-state {{ display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
                padding: 2px 9px; border-radius: 999px; }}
   ul.fuzzy {{ margin: 6px 0 0; padding-left: 18px; font-size: 13px; }}
+  ul.limits {{ margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }}
+  ul.limits li {{ margin-bottom: 5px; }}
   .ai-body {{ background: #F0F8FD; border: 1px solid #D7E6F2; border-left: 3px solid {_PALETTE['accent']};
              border-radius: 6px; padding: 14px 16px; font-size: 14px; margin-top: 8px; }}
   .decision {{ margin-top: 28px; background: {_PALETTE['nav']}; border-radius: 16px; padding: 22px 26px;
@@ -548,6 +566,8 @@ def render_report(case):
     <div class='card'>{cv_html}</div>
 
     {biz_html}
+
+    {limitations_html}
 
     {llm_html}
 

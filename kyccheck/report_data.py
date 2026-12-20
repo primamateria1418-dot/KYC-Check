@@ -896,6 +896,32 @@ def build_report(case):
         },
     }
 
+    # ---- what this check did not verify (consolidated, candid) ----
+    # The coverage table above shows which layers ran; this is the reader's
+    # single place to see the boundaries of the assessment, plus the one step
+    # that resolves most of them. A check that could not run must never read
+    # like a pass, so the gaps are listed here in plain words.
+    not_verified = []
+    for row in _coverage(case):
+        if row.get("state") == "couldn't run":
+            not_verified.append(row["layer"] + " did not run for this case.")
+    if business["registry_snapshot"]["state"] != "checked":
+        not_verified.append("A registry snapshot could not be built for this case.")
+    if business["incorporation_date"].startswith("couldn't check"):
+        not_verified.append("Incorporation date was not verified.")
+    if business["filings"].startswith("couldn't check"):
+        not_verified.append("Filings were not verified.")
+    if business["directors_owners"]["ownership_trace"].startswith("Not available"):
+        not_verified.append("Ownership was not traced to the people at the top.")
+    if business["adverse_media"]["state"] != "checked":
+        not_verified.append("Adverse media was not searched for this case; that is not a pass.")
+    limitations = {
+        "items": not_verified,
+        "resolution": ("Request the original document from the submitter and confirm "
+                       "the details with the issuing authority. This report is a risk "
+                       "assessment, not proof of authenticity."),
+    }
+
     return {
         "report_id": case.get("case_id", ""),
         "generated_utc": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
@@ -917,6 +943,7 @@ def build_report(case):
         "business": business,
         "audit": audit,
         "llm_analysis": case.get("llm_analysis") or {"available": False},
+        "limitations": limitations,
         "disclaimer": ("This report is a risk assessment, not a guarantee of "
                        "authenticity. Forensic checks give probabilities, not proof."),
     }

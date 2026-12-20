@@ -449,6 +449,18 @@ def render_pdf(case):
                    f"{biz['adverse_media']['detail']}", small))
     story.append(Spacer(1, 10))
 
+    # What this check did not verify (consolidated limits). The coverage table
+    # on page 1 shows which layers ran; this is the single place a reader sees
+    # the boundaries of the assessment and the step that resolves most of them.
+    lim = rep.get("limitations") or {}
+    lim_items = lim.get("items") or []
+    if lim_items:
+        story.append(P("What this check did not verify", h1_style))
+        for x in lim_items:
+            story.append(P(f"- {x}", small))
+        story.append(P(lim.get("resolution", ""), small))
+        story.append(Spacer(1, 10))
+
     # AI analyst opinion, if present.
     llm = rep.get("llm_analysis") or {}
     if llm.get("available"):
