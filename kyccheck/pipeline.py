@@ -374,7 +374,7 @@ def run_case(label, saved_paths, case_id=None, online=False):
 
 
 LEGAL_SUFFIX_RE = re.compile(
-    r"\b(LTD|LIMITED|LLC|GMBH|S\.?\s?R\.?\s?L|S\.?\s?A\.?\s?(de\s?)?(c\.?\s?v)?|AG|NV|B\.?\s?V|PTY|PTE|INC|CORPORATION|COMPANY|PLC|LLP|EIRL|S\.?\s?C|Sp\.?\s?z\.?\s?o\.?\s?o\.?)\b",
+    r"\b(LTD|LIMITED|LLC|GMBH|S\.?\s?R\.?\s?L|S\.?\s?A\.?\s?(de\s?)?(c\.?\s?v)?|AG|NV|B\.?\s?V|PTY|PTE|INC|CORPORATION|PLC|LLP|EIRL|S\.?\s?C|Sp\.?\s?z\.?\s?o\.?\s?o\.?)\b",
     re.IGNORECASE)
 LEI_RE = re.compile(r"\b([0-9A-Z]{20})\b")
 VAT_RE = re.compile(r"\b([A-Z]{2})(\d{9,12})\b")
