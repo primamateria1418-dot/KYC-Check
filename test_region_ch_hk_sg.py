@@ -125,7 +125,24 @@ def _show(label, findings):
         print(f"  [{f.status}] {f.check}: {f.detail[:160]}")
 
 
+def _registries_reachable():
+    """True only when the live registry hosts answer. Without network access the
+    lookups correctly degrade to 'info', which this live test cannot assert on."""
+    import urllib.request
+    for url in ("https://www.zefix.admin.ch", "https://data.cr.gov.hk", "https://data.gov.sg"):
+        try:
+            urllib.request.urlopen(url, timeout=8)
+        except urllib.error.HTTPError:
+            continue  # the host answered, so it is reachable
+        except Exception:
+            return False
+    return True
+
+
 def test_live_apis():
+    import pytest
+    if not _registries_reachable():
+        pytest.skip("live registry hosts are not reachable from this environment")
     print("== live registry API verification (real HTTP calls) ==")
     results = {}
 

@@ -133,6 +133,38 @@ def _annotated_document(fr, max_w, max_h):
     return None
 
 
+def _crop_block(crops, cap_style):
+    """Flowables for a finding's red-flag crops: images in a two-column grid,
+    each with its caption underneath. Missing files are skipped."""
+    cells = []
+    for crop in crops:
+        path = crop.get("path")
+        if not path or not os.path.exists(path):
+            continue
+        try:
+            img = _pil_to_flowable(Image.open(path).convert("RGB"), 84 * mm, 55 * mm)
+        except Exception:  # noqa: BLE001
+            continue
+        cells.append([img, Paragraph(str(crop.get("caption", "")), cap_style)])
+    if not cells:
+        return []
+    rows = []
+    for i in range(0, len(cells), 2):
+        row = cells[i:i + 2]
+        if len(row) < 2:
+            row.append("")
+        rows.append(row)
+    table = Table(rows, colWidths=[88 * mm, 88 * mm])
+    table.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 2),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+    ]))
+    return [Spacer(1, 3), table]
+
+
 def render_pdf(case):
     """Build the case report PDF and return it as bytes."""
     _register_fonts()
@@ -307,6 +339,7 @@ def render_pdf(case):
             story.append(P(f"evidence (raw value): {ev['raw_value']}", mono))
         if ev.get("note"):
             story.append(P(f"evidence: {ev['note']}", cap))
+        story.extend(_crop_block(ev.get("crops") or [], cap))
         story.append(P(f"source: {f.get('source', '')} | {f.get('timestamp', '')} "
                        f"| confidence: {f.get('confidence', 'medium')}", mono))
         story.append(P(f"what would resolve it: {f.get('resolution', '')}", small))

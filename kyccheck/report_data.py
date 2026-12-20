@@ -336,6 +336,9 @@ def _evidence_for(fr, finding):
         "bbox": None,
         "raw_value": None,
         "note": None,
+        # Cropped images of the red flag itself, made by red_flags.extract().
+        "crops": [c for c in (meta.get("red_flags") or [])
+                  if c.get("check") == check and c.get("path")],
     }
     if check == "Error Level Analysis":
         ev["image"] = meta.get("ela_evidence")
@@ -364,6 +367,8 @@ def _evidence_for(fr, finding):
         if pages and finding.get("status") in ("fail", "warn"):
             ev["image"] = pages[0]
             ev["note"] = "Rendered first page of the document"
+    if ev["crops"] and (ev["note"] or "").startswith("Rendered first page"):
+        ev["note"] = None  # the crops below are the evidence, not the whole page
     return ev
 
 

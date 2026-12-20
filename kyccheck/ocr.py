@@ -45,7 +45,17 @@ def ocr_image(path):
             if not result:
                 return {"available": True, "text": "", "lines": [], "reason": "No text found."}
             lines = [str(item[1]) for item in result]
-            return {"available": True, "text": "\n".join(lines), "lines": lines, "reason": None}
+            boxes = []
+            for item in result:
+                try:
+                    xs = [float(p[0]) for p in item[0]]
+                    ys = [float(p[1]) for p in item[0]]
+                    boxes.append({"text": str(item[1]),
+                                  "box": [int(min(xs)), int(min(ys)), int(max(xs)), int(max(ys))]})
+                except Exception:  # noqa: BLE001
+                    continue
+            return {"available": True, "text": "\n".join(lines), "lines": lines,
+                    "boxes": boxes, "reason": None}
         text = engine.image_to_string(path)
         lines = [ln for ln in text.splitlines() if ln.strip()]
         return {"available": True, "text": text, "lines": lines, "reason": None}

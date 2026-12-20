@@ -206,14 +206,18 @@ def iban_with_check(bban):
     return "GB" + f"{check:02d}" + bban
 
 
-def make_statement(path, edited=False):
+def make_statement(path, edited=False, visible_edit=False):
+    """visible_edit: the first revision keeps the original figures and only the
+    incremental update carries the edited balance, so the two revisions render
+    differently (statement_edited.pdf's base revision already shows the edit)."""
     lines = list(STATEMENT_LINES)
+    original_lines = list(lines)
     if edited:
         # Replace the closing balance line with a changed value.
         for i, ln in enumerate(lines):
             if ln.startswith("Closing balance"):
                 lines[i] = "Closing balance: 14,950.00"
-    pdf = _build_pdf(lines)
+    pdf = _build_pdf(original_lines if (edited and visible_edit) else lines)
     if edited:
         # Append an incremental update: redefine object 5 and add a new trailer.
         new_stream = _pdf_text_stream(lines)
@@ -271,6 +275,8 @@ def main():
                        for ln in STATEMENT_LINES]
     make_statement(os.path.join(SAMPLES, "statement_clean.pdf"))
     make_statement(os.path.join(SAMPLES, "statement_edited.pdf"), edited=True)
+    make_statement(os.path.join(SAMPLES, "statement_edited_visible.pdf"), edited=True,
+                   visible_edit=True)
     print("Samples written to", SAMPLES)
     for name in sorted(os.listdir(SAMPLES)):
         print(" ", name, os.path.getsize(os.path.join(SAMPLES, name)), "bytes")

@@ -8,7 +8,7 @@ import re
 import time
 import uuid
 
-from . import intake, image_forensics, ocr, pdf_forensics, office_meta, region
+from . import intake, image_forensics, ocr, pdf_forensics, office_meta, region, red_flags
 from .consistency import compare_across_files, extract_names
 from .scoring import ROUTING_LABEL, ROUTING_NOTE, score_case
 from .validators import validate_text
@@ -34,6 +34,7 @@ def _run_single_file(path, evidence_dir):
         # pages are rendered as evidence images.
         text = ""
         page_images = []
+        pdf_words = []
         try:
             import pdfplumber
             stem = os.path.splitext(os.path.basename(path))[0]
@@ -51,6 +52,17 @@ def _run_single_file(path, evidence_dir):
                             out_path = os.path.join(evidence_dir, f"{stem}_page_{i + 1}.png")
                             page.to_image(resolution=120).original.save(out_path, "PNG")
                             page_images.append(out_path)
+                        except Exception:  # noqa: BLE001
+                            pass
+                        # Word positions in the page image's pixel space, so the
+                        # red-flag crops can find the values a finding quotes.
+                        try:
+                            scale = red_flags.RENDER_DPI / 72.0
+                            for w in page.extract_words()[:1500]:
+                                pdf_words.append({
+                                    "text": w["text"], "page": i + 1,
+                                    "box": [int(w["x0"] * scale), int(w["top"] * scale),
+                                            int(w["x1"] * scale), int(w["bottom"] * scale)]})
                         except Exception:  # noqa: BLE001
                             pass
         except Exception:  # noqa: BLE001
@@ -89,6 +101,17 @@ def _run_single_file(path, evidence_dir):
         if ocr_result.get("reason") and ocr_result["reason"] != "Not attempted.":
             findings.append(intake.Finding(
                 "OCR", "info", "OCR skipped: " + ocr_result["reason"]))
+
+    # Cut each red flag out of the document as its own image for the PDF report.
+    try:
+        crops = red_flags.extract(
+            meta, findings, evidence_dir, kind,
+            ocr_boxes=ocr_result.get("boxes") if kind in ("jpeg", "png", "webp", "tiff", "bmp", "heic") else None,
+            pdf_words=pdf_words if kind == "pdf" else None)
+        if crops:
+            meta["red_flags"] = crops
+    except Exception:  # noqa: BLE001 - evidence is best effort, never break the case
+        pass
 
     findings.sort(key=lambda f: STATUS_ORDER.get(f.status, 9))
     return {
