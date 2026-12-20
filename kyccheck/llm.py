@@ -18,6 +18,7 @@ import http.client
 import io
 import json
 import os
+import re
 import time
 from pathlib import Path
 from urllib.parse import urlparse
@@ -50,9 +51,12 @@ _IMAGE_KINDS = ("jpeg", "png", "webp", "tiff", "bmp", "heic")
 
 
 def _collect_images(case: dict, max_images: int = 4, max_side: int = 800) -> list:
-    """Gather document images (and ELA heatmaps) from the case's image files,
-    downsampled and base64-encoded as data URLs, so a vision model can see them.
-    Never raises; returns whatever it could encode."""
+    """Gather document images (and ELA heatmaps) from the case, downsampled and
+    base64-encoded as data URLs, so a vision model can see them. Image files
+    contribute the scan plus any ELA heatmap; a PDF contributes its rendered
+    pages plus the ELA heatmaps of any embedded images it carried. Without the
+    PDF pages a text-only document case sent zero images and the analyst worked
+    blind. Never raises; returns whatever it could encode."""
     out = []
     try:
         from PIL import Image
@@ -62,12 +66,18 @@ def _collect_images(case: dict, max_images: int = 4, max_side: int = 800) -> lis
         if len(out) >= max_images:
             break
         meta = fr.get("meta", {}) or {}
-        if meta.get("detected_kind") not in _IMAGE_KINDS:
-            continue
-        for key in ("path", "ela_evidence"):
+        kind = meta.get("detected_kind")
+        paths = []
+        if kind in _IMAGE_KINDS:
+            paths = [meta.get("path"), meta.get("ela_evidence")]
+        elif kind == "pdf":
+            paths = list((meta.get("page_images") or [])[:2])
+            for emb in (meta.get("embedded_images") or []):
+                if emb.get("ela_evidence"):
+                    paths.append(emb["ela_evidence"])
+        for p in paths:
             if len(out) >= max_images:
                 break
-            p = meta.get(key)
             if not p or not os.path.exists(p):
                 continue
             try:
@@ -235,6 +245,36 @@ def _sanitize(text: str) -> str:
     stored or rendered anywhere.
     """
     return text.replace("\u2014", " - ").replace("\u2013", "-")
+
+
+def parse_overall_and_flags(analysis: str):
+    """Pull the OVERALL verdict and the individual RED FLAGS out of the
+    analyst's reply so they can be folded into the findings and the score.
+
+    Returns (overall, flags): overall is 'clean', 'review', 'escalate' or '',
+    and flags are the concern strings. Tolerates the model not following the
+    exact structure, and never raises.
+    """
+    if not analysis:
+        return "", []
+    overall = ""
+    try:
+        m = re.search(r"OVERALL\s*:\s*(clean|review|escalate)", analysis, re.IGNORECASE)
+        if m:
+            overall = m.group(1).lower()
+        flags = []
+        fm = re.search(r"RED\s*FLAGS\s*:(.*?)(?:\n\s*[A-Z][A-Z ]{2,}\s*:|\Z)",
+                       analysis, re.IGNORECASE | re.DOTALL)
+        if fm:
+            block = fm.group(1).strip()
+            if block and block.lower() != "none":
+                for part in re.split(r"[\n;]+", block):
+                    part = part.strip().strip("-\u2022*").strip()
+                    if part and part.lower() != "none":
+                        flags.append(part)
+        return overall, flags[:6]
+    except Exception:  # noqa: BLE001
+        return overall, []
 
 
 def analyze_case(case: dict) -> dict:

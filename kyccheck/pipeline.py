@@ -15,6 +15,115 @@ from .validators import validate_text
 
 STATUS_ORDER = {"fail": 0, "warn": 1, "info": 2, "pass": 3}
 
+# Editor signatures scanned for in the raw encoded bytes of an embedded image,
+# before PIL re-encodes it and drops any software marker it carried.
+_EDITOR_SIGNATURES = (b"Adobe", b"Photoshop", b"GIMP", b"Paint.NET", b"Affinity",
+                      b"Corel", b"Inkscape", b"Snagit", b"Canva", b"Figma", b"Sketch")
+
+
+def _extract_pdf_images(path, evidence_dir):
+    """Pull the embedded raster images (a logo, a signature, a stamp) out of a
+    PDF so the image tamper checks can inspect them. In an otherwise text-only
+    document these are where edits hide, and the old pipeline skipped them.
+
+    Returns a list of records: {path, page, index, width, height, editors}.
+    Never raises: a PDF with no extractable images simply returns an empty list.
+    """
+    extracted = []
+    try:
+        from pypdf import PdfReader
+        reader = PdfReader(path)
+    except Exception:  # noqa: BLE001
+        return extracted
+    stem = os.path.splitext(os.path.basename(path))[0]
+    try:
+        os.makedirs(evidence_dir, exist_ok=True)
+    except Exception:  # noqa: BLE001
+        pass
+    for page_idx, page in enumerate(reader.pages):
+        try:
+            images = list(page.images)
+        except Exception:  # noqa: BLE001
+            continue
+        for img_idx, image_file in enumerate(images):
+            try:
+                pil = image_file.image
+                if pil is None:
+                    continue
+                pil = pil.convert("RGB")
+            except Exception:  # noqa: BLE001
+                continue
+            w, h = pil.size
+            if w < 48 or h < 48:  # skip tiny masks and bullet glyphs
+                continue
+            out = os.path.join(evidence_dir, f"{stem}_embed_p{page_idx + 1}_{img_idx + 1}.png")
+            try:
+                pil.save(out, "PNG")
+            except Exception:  # noqa: BLE001
+                continue
+            rec = {"path": out, "page": page_idx + 1, "index": img_idx + 1,
+                   "width": w, "height": h, "editors": []}
+            try:
+                raw = image_file.data or b""
+                rec["editors"] = [s.decode("latin-1") for s in _EDITOR_SIGNATURES if s in raw]
+            except Exception:  # noqa: BLE001
+                pass
+            extracted.append(rec)
+    return extracted
+
+
+def _add_embedded_findings(findings, emb_records, signals):
+    """Add honest findings for the embedded images pulled out of a PDF: one per
+    real signal, plus a coverage summary so the report never implies the pixel
+    layer was skipped when it actually ran on the embedded images."""
+    n = len(emb_records)
+    checked = (f"Checked {n} embedded image(s) inside the PDF (logos, signatures, "
+               "stamps) for pasted regions, noise that does not match the rest of "
+               "the image, and editing-software traces.")
+    editors = sorted({ed for rec in emb_records for ed in rec.get("editors", [])})
+    if signals or editors:
+        for s in signals:
+            findings.append(intake.Finding(
+                "Embedded image tamper check", "warn",
+                f"Embedded image on page {s['page']}: {s['detail']}"))
+        if editors:
+            findings.append(intake.Finding(
+                "Embedded image tamper check", "warn",
+                "An embedded image inside the PDF carries a marker for "
+                + ", ".join(editors) + " in its encoded data, so it was likely "
+                "produced or last saved by an editing tool rather than a scanner "
+                "or a camera."))
+        findings.append(intake.Finding("Embedded image review", "info", checked))
+    else:
+        findings.append(intake.Finding(
+            "Embedded image review", "info",
+            checked + " None of them showed a tamper signal."))
+
+
+def _material_coverage_gaps(files):
+    """Material layers that could not run on this batch. Fed to scoring so an
+    incompletely examined document is never routed 'clean': saying nothing looks
+    off would overstate how much was actually checked. Single-file cross-file
+    comparison and the never-wired adverse media source are disclosed in the
+    report's coverage section but are not treated as material gaps here."""
+    gaps = []
+    if files and not any((fr.get("ocr") or {}).get("available") for fr in files):
+        gaps.append("text extraction")
+    imageable = False
+    pixel_ran = False
+    for fr in files:
+        meta = fr.get("meta") or {}
+        kind = meta.get("detected_kind")
+        if kind in ("jpeg", "png", "webp", "tiff", "bmp", "heic") or meta.get("embedded_images"):
+            imageable = True
+        for f in fr.get("findings", []):
+            chk = f.get("check", "")
+            if chk in ("Error Level Analysis", "Noise consistency") or chk.startswith("Embedded image"):
+                pixel_ran = True
+    if imageable and not pixel_ran:
+        gaps.append("pixel tamper forensics")
+    return gaps
+
 
 def _run_single_file(path, evidence_dir):
     """Returns (file_report dict)."""
@@ -76,6 +185,36 @@ def _run_single_file(path, evidence_dir):
                 pass
         if page_images:
             meta["page_images"] = page_images
+        # Look inside the PDF: pull out the embedded raster images (a logo, a
+        # signature, a stamp) and run the image tamper checks on each. In an
+        # otherwise text-only document these are where edits hide.
+        embedded = _extract_pdf_images(path, evidence_dir)
+        if embedded:
+            emb_records = []
+            signals = []
+            for e in embedded:
+                rec = {"page": e["page"], "index": e["index"], "path": e["path"],
+                       "size": f"{e['width']}x{e['height']}", "editors": e.get("editors", [])}
+                try:
+                    emb_meta, emb_findings = image_forensics.analyze_image(
+                        e["path"], evidence_dir=evidence_dir, force_ela=True)
+                except Exception:  # noqa: BLE001
+                    emb_meta, emb_findings = {}, []
+                if emb_meta.get("ela_evidence"):
+                    rec["ela_evidence"] = emb_meta["ela_evidence"]
+                if emb_meta.get("ela_band_bbox"):
+                    rec["ela_band_bbox"] = emb_meta["ela_band_bbox"]
+                rec_signals = []
+                for f in emb_findings:
+                    if f.status in ("warn", "fail") and f.check != "Image format":
+                        signals.append({"page": e["page"], "check": f.check,
+                                        "detail": f.detail})
+                        rec_signals.append(f.detail)
+                if rec_signals:
+                    rec["signal"] = rec_signals[0]
+                emb_records.append(rec)
+            meta["embedded_images"] = emb_records
+            _add_embedded_findings(findings, emb_records, signals)
         if text.strip():
             ocr_result = {"available": True, "text": text,
                           "lines": text.splitlines(), "reason": "Embedded PDF text."}
@@ -111,6 +250,26 @@ def _run_single_file(path, evidence_dir):
         if crops:
             meta["red_flags"] = crops
     except Exception:  # noqa: BLE001 - evidence is best effort, never break the case
+        pass
+
+    # Surface the embedded images that fired a signal as evidence crops too, so
+    # the report shows the actual logo, signature or stamp it is talking about,
+    # not just the text of the finding.
+    try:
+        emb_crops = []
+        for rec in (meta.get("embedded_images") or []):
+            if rec.get("signal") or rec.get("ela_band_bbox"):
+                crop_path = rec.get("ela_evidence") or rec.get("path")
+                if crop_path and os.path.exists(crop_path):
+                    emb_crops.append({
+                        "check": "Embedded image tamper check", "status": "warn",
+                        "path": crop_path,
+                        "caption": f"Embedded image, page {rec.get('page')}: "
+                                   + (rec.get("signal") or "ELA-flagged region")[:130],
+                    })
+        if emb_crops:
+            meta["red_flags"] = (meta.get("red_flags") or []) + emb_crops
+    except Exception:  # noqa: BLE001
         pass
 
     findings.sort(key=lambda f: STATUS_ORDER.get(f.status, 9))
@@ -173,7 +332,8 @@ def run_case(label, saved_paths, case_id=None, online=False):
     all_findings = [f for fr in files for f in fr["findings"]] + \
                    [f.to_dict() for f in cross_findings] + \
                    region_findings + online_findings
-    score, routing, counts = score_case(all_findings)
+    material_gaps = _material_coverage_gaps(files)
+    score, routing, counts = score_case(all_findings, material_gaps=material_gaps)
 
     return {
         "case_id": case_id,
@@ -267,12 +427,15 @@ def _collect_region_ids(files):
 
 
 def finalize_case(case):
-    """Recompute routing after extra findings (duplicate detection) were attached."""
+    """Recompute routing after extra findings (duplicate detection, the AI
+    analyst's red flags) were attached."""
     all_findings = ([f for fr in case["files"] for f in fr["findings"]]
                     + case.get("cross_findings", [])
                     + case.get("region_findings", [])
-                    + case.get("online_findings", []))
-    score, routing, counts = score_case(all_findings)
+                    + case.get("online_findings", [])
+                    + case.get("llm_findings", []))
+    material_gaps = _material_coverage_gaps(case.get("files", []))
+    score, routing, counts = score_case(all_findings, material_gaps=material_gaps)
     case["risk_score"], case["routing"], case["counts"] = score, routing, counts
     case["routing_label"] = ROUTING_LABEL[routing]
     case["routing_note"] = ROUTING_NOTE[routing]
@@ -317,11 +480,32 @@ def record_case_to_supabase(case, saved_paths, submitter_email="", counterparty_
 
 
 def add_llm_analysis(case):
-    """Attach the swappable LLM analyst opinion to a finished case.
+    """Attach the swappable LLM analyst opinion to a finished case and fold its
+    red flags into the findings and the routing.
 
     Provider comes from llm_config.json (gufo by default, groq on swap).
     Never blocks the run: on failure the case just carries available=False.
+    The analyst is corroborating opinion, so its flags are added as findings
+    and can move the routing toward review, but they never override a hard
+    forensic fail on their own and never erase one.
     """
     from . import llm
     case["llm_analysis"] = llm.analyze_case(case)
+    analysis = (case.get("llm_analysis") or {}).get("analysis") or ""
+    case["llm_findings"] = []
+    case["llm_overall"] = ""
+    if (case.get("llm_analysis") or {}).get("available") and analysis:
+        overall, flags = llm.parse_overall_and_flags(analysis)
+        case["llm_overall"] = overall
+        for flag in flags:
+            case["llm_findings"].append(intake.Finding(
+                "AI analyst", "warn", flag[:400]).to_dict())
+        # Re-score with the analyst's findings folded in, then apply its own
+        # overall verdict: if it says review or escalate and the rule-based
+        # routing came out cleaner than that, lift it to review.
+        finalize_case(case)
+        if overall in ("review", "escalate") and case.get("routing") == "clean":
+            case["routing"] = "review"
+            case["routing_label"] = ROUTING_LABEL["review"]
+            case["routing_note"] = ROUTING_NOTE["review"]
     return case["llm_analysis"]

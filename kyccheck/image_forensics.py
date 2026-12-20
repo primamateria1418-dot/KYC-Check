@@ -164,8 +164,13 @@ def _noise_consistency(gray):
     return cv
 
 
-def analyze_image(path, evidence_dir=None):
-    """Run image metadata and tamper checks. Returns (meta, findings)."""
+def analyze_image(path, evidence_dir=None, force_ela=False):
+    """Run image metadata and tamper checks. Returns (meta, findings).
+
+    force_ela runs Error Level Analysis even on a lossless original. It is used
+    for images extracted from inside a PDF, where a pasted signature or stamp
+    hides even when the container itself is not a JPEG.
+    """
     findings = []
     meta = {}
     try:
@@ -214,8 +219,9 @@ def analyze_image(path, evidence_dir=None):
             "Dimensions match a common screen resolution and there is no camera "
             "metadata. This looks like a screenshot rather than a scan or photo."))
 
-    # Error Level Analysis only makes sense for JPEG-ish originals.
-    if fmt in ("JPEG", "MPO"):
+    # Error Level Analysis only makes sense for JPEG-ish originals, unless the
+    # caller forces it for an image pulled out of a PDF.
+    if fmt in ("JPEG", "MPO") or force_ela:
         evidence_path = None
         if evidence_dir:
             stem = os.path.splitext(os.path.basename(path))[0]

@@ -8,55 +8,127 @@ import re
 
 from .intake import Finding
 
-NAME_LABEL_RE = re.compile(
-    r"(?:full\s*name|name|nom|surname|given\s*names?|account holder|holder"
-    r"|director|owners?|signator(?:y|ies)|officers?|proprietors?|members?)"
-    r"\s*[:\-]?\s*([A-Za-z][A-Za-z'\-\s]{2,60})",
+# A label that introduces a person's name (not a company name). A bracketed
+# qualifier such as [SIGNATORY] may sit between the label and the name, which
+# is how these forms are usually laid out.
+_PERSON_LABEL_RE = re.compile(
+    r"\b(?:(?:client|full|real|natural)\s+name"
+    r"|name\s+of\s+(?:the\s+)?(?:client|signatory|director|individual|holder|person"
+    r"|applicant|beneficiary|authorised|authorized|deponent|claimant|account)"
+    r"|signator(?:y|ies)|directors?|beneficial\s+owners?|proprietors?"
+    r"|account\s+holders?|authoris(?:ed|ed)\s+(?:representative|signatory|person|signer|party|applicant)"
+    r"|authorized\s+(?:representative|signatory|person|signer|party|applicant)"
+    r"|individual|applicants?|beneficiaries?|officers?|company\s+secretary"
+    r"|managing\s+director|shareholders?|deponents?|claimants?|principals?|customers?)\b"
+    r"(?:\s*\[[^\]]*\]|\s*\([^)]*\))*"
+    r"\s*[:\-]?\s*",
     re.IGNORECASE)
-LABEL_LINE_RE = re.compile(
-    r"^(?:full\s*name|name|nom|surname|given\s*names?|account holder|holder"
-    r"|director|owners?|signator(?:y|ies)|officers?|proprietors?|members?)\s*:?\s*$",
-    re.IGNORECASE)
-NAME_WORD_RE = re.compile(r"^[A-Za-z][A-Za-z'\-\s]{2,60}$")
-UPPER_NAME_RE = re.compile(r"^[A-Z][A-Z'\-\s]{4,60}$")
 
-NAME_BLOCKLIST = {
-    "PASSPORT", "REPUBLIC", "IDENTITY", "CARD", "NATIONAL", "SERVICE", "BANK",
-    "LIMITED", "STATEMENT", "TESTLAND", "TESTVILLE", "STREET", "PERIOD",
-    "ACCOUNT", "NUMBER", "BALANCE", "OPENING", "CLOSING", "GROSS", "DEDUCTIONS",
-    "WITHDRAWALS", "SORT", "CODE", "MONTH", "NO", "THE", "AND", "OF",
+# A name label sitting alone on its line, with the value on the next line.
+_PERSON_LABEL_LINE_RE = re.compile(
+    r"^(?:client\s+name|full\s+name|name|signator(?:y|ies)|directors?"
+    r"|beneficial\s+owners?|account\s+holders?|proprietors?|officers?"
+    r"|authoris(?:ed|ed)\s+representative|authorized\s+representative"
+    r"|individual|applicants?|holders?|customers?|principals?|company\s+secretary"
+    r"|managing\s+director|shareholders?|deponents?|claimants?)\s*:?\s*$",
+    re.IGNORECASE)
+
+# Legal-form and entity words mark a company, never a natural person.
+_LEGAL_SUFFIX_RE = re.compile(
+    r"\b(?:LIMITED|LTD|LLC|L\d+C|INC|CORPORATION|CORP|PLC|GMBH|AG|SA|SARL|SRL"
+    r"|BV|NV|PTY|PTE|LIMITADA|LLP|LP|COMPANY|CO|HOLDINGS?|GROUP|VENTURES?"
+    r"|INVESTMENTS?|ENTERPRISES?|TRADING|COMMODITIES|FINANCIAL|CAPITAL"
+    r"|PARTNERS?|INDUSTRIES|SERVICES|INTERNATIONAL|GLOBAL|TRUST|FUND)\b",
+    re.IGNORECASE)
+
+_UPPER_NAME_RE = re.compile(r"^[A-Z][A-Z'\-.\s]{3,60}$")
+
+# Section headings, generic field labels, entity words and place words. An
+# all-caps line containing any of these is a heading or an entity, not a
+# personal name, so it is never sent to a sanctions screen as if it were a
+# person. This is what stopped "CLIENT INFORMATION" and "EMAIL" being screened.
+_HEADING_WORDS = {
+    "INFORMATION", "DETAILS", "ADDRESS", "EMAIL", "E-MAIL", "NAME", "BUSINESS",
+    "CLIENT", "CORPORATE", "HOME", "COMPANY", "CONTACT", "PERSONAL", "PROFILE",
+    "SHEET", "FORM", "DOCUMENT", "CERTIFICATE", "STATEMENT", "DECLARATION",
+    "ADVISOR", "ADVOCATE", "LEGAL", "BANK", "ACCOUNT", "NUMBER", "NO", "DATE",
+    "SIGNATURE", "SIGNATORY", "NATURE", "LINE", "OFFICE", "SERVICES", "TYPE",
+    "CATEGORY", "DESCRIPTION", "ETC", "ESTATE", "PORT", "GROUP", "INVESTMENT",
+    "INVESTMENTS", "PARTNERS", "PARTNER", "HOLDINGS", "HOLDING", "CAPITAL",
+    "VENTURES", "ENTERPRISES", "TRADING", "FINANCIAL", "COMMODITIES",
+    "INTERNATIONAL", "GENERAL", "GLOBAL", "UNITED", "NATIONAL", "REPUBLIC",
+    "FEDERAL", "DIRECTORATE", "AGENCY", "AUTHORITY", "MINISTRY", "DEPARTMENT",
+    "DIVISION", "BRANCH", "REGION", "PROVINCE", "CITY", "TOWN", "VILLAGE",
+    "STREET", "ROAD", "AVENUE", "BOULEVARD", "LANE", "DRIVE", "COURT", "PLACE",
+    "SQUARE", "GARDENS", "PARK", "INDUSTRY", "COMMERCE", "TRADE", "PROJECT",
+    "PROGRAM", "PROGRAMME", "CENTRE", "CENTER", "ASSOCIATION", "SOCIETY",
+    "FOUNDATION", "COMMITTEE", "COUNCIL", "CHAMBER", "INSTITUTE", "ACADEMY",
+    "SCHOOL", "COLLEGE", "UNIVERSITY", "HOSPITAL", "CLINIC", "RESERVED",
+    "REPRESENTATIVE", "AUTHORISED", "AUTHORIZED", "PRIMARY", "SECONDARY",
+    "ADDITIONAL", "OTHER", "MAIN", "TOTAL", "SUMMARY", "TRUST", "FUND",
+    "PASSPORT", "IDENTITY", "CARD", "NATIONALITY", "COUNTRY", "ISSUE",
+    "EXPIRY", "EXPIRES", "BIRTH", "GENDER", "SEX", "OCCUPATION", "STATUS",
 }
 
 
-def _looks_like_name(text):
+def _clean_person_name(value):
+    """Drop bracketed qualifications such as [PHD] or (PhD) and tidy spacing."""
+    value = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", value)
+    value = re.sub(r"\s+", " ", value).strip(" .-,:")
+    return value
+
+
+def _looks_like_company(value):
+    return bool(_LEGAL_SUFFIX_RE.search(value))
+
+
+def _looks_like_person_name(text):
+    """A personal name: two to six tokens, each letters or an initial like
+    'T.', and none of them a heading, entity or place word."""
     words = text.strip().split()
-    if len(words) < 1 or len(words) > 4:
+    if len(words) < 2 or len(words) > 6:
         return False
-    if not all(w.isalpha() for w in words):
-        return False
-    return not any(w.upper() in NAME_BLOCKLIST for w in words)
+    for w in words:
+        if not re.fullmatch(r"[A-Za-z]+(?:['\-][A-Za-z]+)*\.?", w):
+            return False
+        if w.strip(".").upper() in _HEADING_WORDS:
+            return False
+    return True
 
 
 def extract_names(lines):
-    """Pull candidate person names out of OCR text lines."""
+    """Pull candidate PERSON names out of OCR text lines.
+
+    Company names and section headings are deliberately left out: they are not
+    the natural-person principals a sanctions screen should run against. A
+    labeled field such as 'CLIENT NAME [SIGNATORY] PRINCE EMMANUEL T. MACPEPPLE
+    [PHD]' is read even when the name carries an initial with a full stop, a
+    title or a bracketed qualification, which the old extractor rejected.
+    """
     names = []
+    lines = lines or []
     for i, ln in enumerate(lines):
+        stripped = ln.strip()
+        if not stripped:
+            continue
         # Label on one line, value on the next: how OCR usually returns forms.
-        if LABEL_LINE_RE.match(ln.strip()) and i + 1 < len(lines):
-            nxt = lines[i + 1].strip()
-            if NAME_WORD_RE.match(nxt) and _looks_like_name(nxt):
+        if _PERSON_LABEL_LINE_RE.match(stripped) and i + 1 < len(lines):
+            nxt = _clean_person_name(lines[i + 1].strip())
+            if nxt and _looks_like_person_name(nxt) and not _looks_like_company(nxt):
                 names.append(nxt)
                 continue
-        m = NAME_LABEL_RE.search(ln)
+        # Label and name on the same line, possibly with a bracketed qualifier.
+        m = _PERSON_LABEL_RE.search(stripped)
         if m:
-            candidate = m.group(1).strip()
-            candidate = re.split(r"\d|@", candidate)[0].strip()
-            if 3 <= len(candidate) <= 60 and _looks_like_name(candidate):
+            candidate = _clean_person_name(stripped[m.end():])
+            if candidate and _looks_like_person_name(candidate) and not _looks_like_company(candidate):
                 names.append(candidate)
                 continue
-        stripped = ln.strip()
-        if UPPER_NAME_RE.match(stripped) and _looks_like_name(stripped):
-            names.append(stripped)
+        # Fallback: an unlabelled all-caps line that reads like a personal name.
+        if _UPPER_NAME_RE.match(stripped):
+            candidate = _clean_person_name(stripped)
+            if candidate and _looks_like_person_name(candidate) and not _looks_like_company(candidate):
+                names.append(candidate)
     # Deduplicate while keeping order.
     seen = set()
     out = []

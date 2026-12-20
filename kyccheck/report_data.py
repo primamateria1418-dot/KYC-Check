@@ -133,6 +133,30 @@ _CHECK_META = {
         confidence="high",
         resolution="Confirm with the submitter whether a resubmission is expected.",
         source="SHA-256 comparison against stored cases"),
+    "Embedded image tamper check": dict(
+        why="A raster image embedded inside the PDF (a logo, a signature, a "
+            "stamp) was checked for pasted regions, noise that does not match "
+            "the rest of the image, and editing-software traces. In a text-only "
+            "document these images are where edits hide.",
+        confidence="medium",
+        resolution="Request the original file from the issuer, or a clean scan "
+                   "of the page the image sits on.",
+        source="Embedded image forensics (this tool)"),
+    "Embedded image review": dict(
+        why="The PDF carried embedded raster images, so the pixel-level checks "
+            "were run on them rather than skipped. This records that they were "
+            "examined.",
+        confidence="high",
+        resolution="No action needed; this is a coverage note.",
+        source="Embedded image forensics (this tool)"),
+    "AI analyst": dict(
+        why="The AI analyst reviewed the document and raised this as a concern. "
+            "It is corroborating opinion layered on top of the deterministic "
+            "checks, never a substitute for them.",
+        confidence="medium",
+        resolution="Weigh this against the deterministic findings and decide "
+                   "whether to ask the issuer for the original.",
+        source="AI analyst opinion (LLM)"),
     "File type": dict(
         why="The file's content does not match what its extension claims. Renamed "
             "files are a common way to disguise formats.",
@@ -344,6 +368,16 @@ def _evidence_for(fr, finding):
         ev["image"] = meta.get("ela_evidence")
         ev["bbox"] = _ela_bbox(fr)
         ev["note"] = "ELA heatmap, brighter means the region recompressed differently"
+    elif check == "Embedded image tamper check":
+        embs = meta.get("embedded_images") or []
+        pick = next((e for e in embs if e.get("ela_band_bbox") or e.get("ela_evidence")),
+                    embs[0] if embs else None)
+        if pick:
+            ev["image"] = pick.get("ela_evidence") or pick.get("path")
+            ev["bbox"] = pick.get("ela_band_bbox")
+            ev["note"] = ("An embedded image from the PDF and its Error Level "
+                          "Analysis heatmap; brighter means the region recompressed "
+                          "differently")
     elif check in ("Authoring software",):
         val = meta.get("pdf_producer") or meta.get("pdf_creator")
         ev["raw_value"] = str(val) if val else None
@@ -413,12 +447,20 @@ def _coverage(case):
         add("PDF structure forensics", "ran", "Byte structure, revisions and metadata checked.")
     else:
         add("PDF structure forensics", "couldn't run", "No PDF in this batch.")
+    has_embedded = any((fr.get("meta") or {}).get("embedded_images") for fr in files)
     if kinds & {"jpeg", "png", "webp", "tiff", "bmp", "heic"}:
         add("Pixel tamper forensics (ELA, noise)", "ran",
             "Error Level Analysis and noise checks ran on the image files.")
+    elif has_embedded:
+        n_emb = sum(len((fr.get("meta") or {}).get("embedded_images") or []) for fr in files)
+        add("Pixel tamper forensics (ELA, noise)", "ran",
+            f"Ran on the {n_emb} embedded image(s) inside the PDF (logos, "
+            "signatures, stamps), which is where edits hide in a text-only "
+            "document.")
     else:
         add("Pixel tamper forensics (ELA, noise)", "couldn't run",
-            "Error Level Analysis needs a JPEG or PNG original; this batch has none.")
+            "Error Level Analysis needs a JPEG or PNG original or embedded "
+            "images; this batch has neither.")
     if ocr_avail:
         add("Text extraction (OCR or embedded text)", "ran",
             "Text was extracted from the documents and fed to the validators.")
@@ -618,6 +660,10 @@ def build_report(case):
         item["timestamp"] = created
         enriched.append(item)
     for f in case.get("online_findings", []):
+        item = _enrich_finding(None, f)
+        item["timestamp"] = created
+        enriched.append(item)
+    for f in case.get("llm_findings", []):
         item = _enrich_finding(None, f)
         item["timestamp"] = created
         enriched.append(item)
