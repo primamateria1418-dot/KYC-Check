@@ -125,7 +125,7 @@
       <a href="#checks">What it checks</a>
       <a href="#how">How it works</a>
       <a href="#pricing">Pricing</a>
-      <a class="btn btn-sky" href="#upload">Start free pilot</a>
+      <a class="btn btn-sky" href="/app">Start free pilot</a>
     </div>
   </div>
 </nav>
@@ -137,7 +137,7 @@
       <h1>Know what's <em>real</em> before you sign.</h1>
       <p>Assay tests the documents and companies behind your deals, from file metadata and image tampering to registries and sanctions, and returns one risk report with the evidence attached.</p>
       <div class="hero-cta">
-        <a class="btn btn-gold" href="#upload">Start free pilot</a>
+        <a class="btn btn-gold" href="/app">Start free pilot</a>
         <a class="btn btn-ghost" href="#checks">See what it checks</a>
       </div>
       <div class="hero-note"><b>3 document checks and 1 business check free.</b> No card needed.</div>
@@ -170,7 +170,7 @@
       <div class="layer"><div class="n">02</div><h3>Metadata forensics</h3><p>Editing software, implausible dates, re-saved PDFs, stripped EXIF. The paper trail a scanner or institution leaves behind.</p></div>
       <div class="layer"><div class="n">03</div><h3>Image tampering</h3><p>Error Level Analysis and noise consistency surface pasted stamps, swapped photos and redrawn numbers, with a heatmap as evidence.</p></div>
       <div class="layer"><div class="n">04</div><h3>Content validation</h3><p>OCR plus IBAN checksums, MRZ check digits, passport number consistency, date sanity and payslip arithmetic.</p></div>
-      <div class="layer"><div class="n">05</div><h3>Registries</h3><p>Company registration, LEI, EU VAT and UK Companies House. Does the entity exist, and does it match what was sent you.</p></div>
+      <div class="layer"><div class="n">05</div><h3>Registries</h3><p>The company registry matching the document's jurisdiction, plus LEI and EU VAT. Does the entity exist, and does it match what was sent you.</p></div>
       <div class="layer"><div class="n">06</div><h3>Sanctions</h3><p>Fuzzy matching against the OFAC SDN list and public records, so a name that should never touch your book gets flagged.</p></div>
     </div>
   </div>
@@ -195,7 +195,7 @@
     <div class="band">
       <h2>Built for counterparties you can't meet in person.</h2>
       <p>Commodity and gold sellers. Brokers, trusts and family offices. Any company that sends you paperwork from another country and asks for trust. Assay gives a risk score and the evidence behind it, so the final call stays yours.</p>
-      <a class="btn btn-sky" href="#upload">Start free pilot</a>
+      <a class="btn btn-sky" href="/app">Start free pilot</a>
     </div>
   </div>
 </section>
@@ -217,7 +217,7 @@
           <li>No card needed</li>
           <li>One counterparty to test with</li>
         </ul>
-        <a class="btn btn-ghost" href="#upload" style="border:1px solid var(--line)">Start free</a>
+        <a class="btn btn-ghost" href="/app" style="border:1px solid var(--line)">Start free</a>
       </div>
       <div class="plan feat">
         <span class="flag">MOST FLEXIBLE</span>
@@ -229,7 +229,7 @@
           <li>No monthly minimum</li>
           <li>Buy credits when you need them</li>
         </ul>
-        <a class="btn btn-sky" href="#upload">Buy credits</a>
+        <a class="btn btn-sky" href="/app">Buy credits</a>
       </div>
       <div class="plan">
         <h3>Starter</h3>
@@ -240,7 +240,7 @@
           <li>Saved report history</li>
           <li>Email support</li>
         </ul>
-        <a class="btn btn-ghost" href="#upload" style="border:1px solid var-line">Choose Starter</a>
+        <a class="btn btn-ghost" href="/app" style="border:1px solid var(--line)">Choose Starter</a>
       </div>
     </div>
     <div class="payg">
@@ -255,12 +255,9 @@
     <div class="band" style="text-align:left">
       <div class="eyebrow" style="color:var(--sky)">Free pilot</div>
       <h2>Test it on a real counterparty.</h2>
-      <p>Drop your documents and the counterparty's email. You'll get a risk report and a confirmation email to verify your address is live. No card, no commitment.</p>
-      <form id="pilot-form" style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;max-width:560px">
-        <input type="email" required placeholder="you@company.com" style="flex:1;min-width:240px;padding:14px 16px;border-radius:8px;border:1px solid var(--line);font-size:15px"/>
-        <button class="btn btn-sky" type="submit" style="border:0;cursor:pointer">Upload documents</button>
-      </form>
-      <p style="margin-top:12px;font-size:12.5px;color:#8fa096">By uploading you agree to our terms. We store your files and email only to produce your report, and we tell you when it's deleted.</p>
+      <p>Drop your documents and add who the submission is about. Assay runs every check and returns one risk report with the evidence attached. No card, no commitment.</p>
+      <a class="btn btn-sky" href="/app" style="margin-top:24px">Open the upload tool</a>
+      <p style="margin-top:12px;font-size:12.5px;color:#8fa096">We store your files and email only to produce your report.</p>
     </div>
   </div>
 </section>
@@ -274,16 +271,6 @@
     <div class="mono">A BORINGKIT PRODUCT<br/>hello@boringkit.com</div>
   </div>
 </footer>
-
-<script>
-  // Pilot form: in the live build this posts to the intake endpoint.
-  document.getElementById('pilot-form').addEventListener('submit', function(e){
-    e.preventDefault();
-    var btn = this.querySelector('button');
-    btn.textContent = 'Intake opens at launch';
-    btn.style.opacity = '.7';
-  });
-</script>
 
 </body>
 </html>

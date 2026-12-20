@@ -11,16 +11,16 @@ from fastapi.responses import HTMLResponse, Response
 
 from . import cases, pipeline, report as report_mod
 
-app = FastAPI(title="KYC Check", version="0.1.0")
+app = FastAPI(title="Assay Check", version="0.1.0")
 
 UI_HTML = """<!DOCTYPE html>
 <html lang='en'>
 <head>
 <meta charset='utf-8'/>
 <meta name='viewport' content='width=device-width, initial-scale=1'/>
-<title>KYC Check</title>
+<title>Assay Check</title>
 <style>
-  :root { --paper:#F6F4EF; --ink:#15191F; --accent:#173F35; }
+  :root { --paper:#faf9f5; --ink:#0f1a16; --accent:#7CC4F0; --line:#e4dfd2; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--paper); color:var(--ink);
          font-family:'Inter','Segoe UI',system-ui,sans-serif; }
@@ -29,13 +29,13 @@ UI_HTML = """<!DOCTYPE html>
   .sub { color:#5B6470; font-size:14px; margin-bottom:28px; }
   .drop { border:2px dashed #B9B2A2; border-radius:12px; background:#fff;
           padding:48px 24px; text-align:center; cursor:pointer; transition:border-color .15s; }
-  .drop.over { border-color:var(--accent); background:#F0F4F1; }
+  .drop.over { border-color:var(--accent); background:#EFF7FC; }
   .drop strong { display:block; font-size:16px; margin-bottom:6px; }
   .drop span { color:#5B6470; font-size:13px; }
   .row { display:flex; gap:12px; margin-top:16px; }
   input[type=text] { flex:1; padding:12px 14px; border:1px solid #D8D2C4; border-radius:8px;
                      font-size:14px; background:#fff; }
-  button { padding:12px 22px; background:var(--accent); color:#fff; border:0; border-radius:8px;
+  button { padding:12px 22px; background:var(--accent); color:var(--ink); border:0; border-radius:8px;
            font-size:14px; font-weight:600; cursor:pointer; }
   button:disabled { opacity:.5; cursor:default; }
   #files { margin-top:14px; font-size:13px; color:#5B6470; }
@@ -51,7 +51,7 @@ UI_HTML = """<!DOCTYPE html>
 </head>
 <body>
 <div class='wrap'>
-  <h1>KYC Check</h1>
+  <h1><a href='/' style='color:inherit;text-decoration:none'>Assay Check</a></h1>
   <div class='sub'>Drop every file that belongs to one KYC submission. The tool runs integrity,
   metadata, tamper and consistency checks, then gives you a risk report.</div>
   <div class='drop' id='drop'>
@@ -66,10 +66,10 @@ UI_HTML = """<!DOCTYPE html>
   </div>
   <div class='row'>
     <input type='text' id='counterparty' placeholder='Counterparty name (who the docs are about), optional'/>
-    <input type='email' id='email' placeholder='Your email, for the confirmation + report link, optional'/>
+    <input type='email' id='email' placeholder='Your email, stored with the submission, optional'/>
   </div>
   <label style='display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:#5B6470'>
-    <input type='checkbox' id='online'/> Run online registry checks (GLEIF LEI, EU VAT via VIES, OFAC sanctions; Companies House if a key is configured)
+    <input type='checkbox' id='online'/> Run online registry checks (GLEIF LEI, EU VAT via VIES, OFAC sanctions, plus the company registry matching the document's jurisdiction: Zefix, HK Companies Registry, Singapore ACRA; UK Companies House if a key is configured)
   </label>
   <div id='status'></div>
   <div class='cases'>
@@ -135,8 +135,23 @@ loadCases();
 </html>"""
 
 
+_LANDING_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assay_site", "index.html")
+
+
 @app.get("/", response_class=HTMLResponse)
 def index():
+    """The Assay landing page (assay_site/index.html)."""
+    try:
+        with open(_LANDING_PATH, "r", encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return UI_HTML
+
+
+@app.get("/app", response_class=HTMLResponse)
+def upload_app():
+    """The drag and drop intake tool."""
     return UI_HTML
 
 

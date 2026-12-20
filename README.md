@@ -9,7 +9,7 @@ with every finding reproducible from the stored files.
 
 ## Run it
 
-Server (drag and drop UI at http://127.0.0.1:3600):
+Server (landing page at http://127.0.0.1:3600, drag and drop tool at /app):
 
 ```
 cd "C:\Users\Luke\Hermes Projects\KYC check"

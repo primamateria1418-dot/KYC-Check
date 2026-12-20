@@ -502,7 +502,7 @@ def render_report(case):
       ASSAY
     </div>
     <div class='navlinks'>
-      <a class='active' href='/'>Checks</a>
+      <a class='active' href='/app'>Checks</a>
       <a href='/api/cases'>Businesses</a>
       <a href='/api/cases'>Documents</a>
       <a href='/api/cases'>Audit log</a>
