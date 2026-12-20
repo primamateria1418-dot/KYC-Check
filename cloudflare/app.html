@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Assay Check: run a verification</title>
+<meta name="description" content="Upload the documents behind a deal. Assay runs file forensics in your browser, then registry, sanctions and AI checks, and returns one risk report with the evidence attached."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --paper:#faf9f5; --paper2:#f5f2ea; --ink:#0f1a16; --ink2:#243129;
+    --slate:#4f5a54; --sand:#ddd6c5; --gold:#c9a24b; --gold-d:#8a6420;
+    --sky:#7cc4f0; --sky-d:#2b7bb0; --line:#e4dfd2;
+    --red:#b3372f; --amber:#b26a00; --green:#2e7d4f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  .mono{font-family:'JetBrains Mono',monospace}
+  .serif{font-family:'Fraunces',Georgia,serif}
+  nav{position:sticky;top:0;z-index:50;background:rgba(250,249,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--ink)}
+  .logo b{font-family:'Fraunces',serif;font-weight:600;font-size:20px;letter-spacing:.02em}
+  .logo span{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--sky-d);border:1px solid var(--sky);padding:2px 6px;border-radius:4px;letter-spacing:.08em}
+  .nav-in a.back{color:var(--slate);text-decoration:none;font-size:14px;font-weight:500}
+  main{padding:40px 0 80px}
+  h1{font-family:'Fraunces',serif;font-weight:400;font-size:34px;line-height:1.1;letter-spacing:-.01em;margin-bottom:8px}
+  .sub{color:var(--slate);font-size:15.5px;margin-bottom:28px;max-width:640px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 18px 44px rgba(15,26,22,.08)}
+  .drop{border:2px dashed var(--sand);border-radius:12px;padding:34px;text-align:center;color:var(--slate);cursor:pointer;transition:border-color .15s,background .15s}
+  .drop.hover{border-color:var(--sky);background:rgba(124,196,240,.08)}
+  .drop b{color:var(--ink);display:block;font-size:16px;margin-bottom:6px}
+  .drop .hint{font-size:13px}
+  .filelist{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .filechip{background:var(--paper2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+  .filechip button{border:0;background:transparent;color:var(--slate);cursor:pointer;font-size:14px;line-height:1}
+  .field{margin-top:18px}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+  .field input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-family:'Inter',sans-serif;font-size:15px;background:var(--paper);color:var(--ink)}
+  .field input:focus{outline:2px solid var(--sky);border-color:var(--sky)}
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .row .field{flex:1;min-width:220px}
+  .btn{display:inline-block;border:0;cursor:pointer;font-weight:600;border-radius:8px;transition:transform .12s,box-shadow .12s;font-family:'Inter',sans-serif}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-sky{background:var(--sky);color:var(--ink);padding:14px 26px;font-size:15px;margin-top:22px;box-shadow:0 1px 0 rgba(15,26,22,.08)}
+  .btn-sky:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .btn-ghost{background:transparent;color:var(--ink);padding:12px 18px;font-size:14px;border:1px solid var(--line)}
+  .status{margin-top:18px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--slate);min-height:20px}
+  .status .err{color:var(--red)}
+  .privacy{margin-top:16px;font-size:12.5px;color:var(--slate)}
+  /* report */
+  #report{margin-top:34px;display:none}
+  .verdict{border-radius:14px;padding:26px;color:#fff;margin-bottom:22px}
+  .verdict.clean{background:var(--green)} .verdict.review{background:var(--amber)} .verdict.escalate{background:var(--red)}
+  .verdict .vlabel{font-family:'Fraunces',serif;font-size:30px;font-weight:500;line-height:1.1}
+  .verdict .vscore{font-family:'JetBrains Mono',monospace;font-size:13px;opacity:.9;margin-top:6px;letter-spacing:.06em}
+  .verdict .vwhy{margin-top:12px;font-size:15px;max-width:640px}
+  .sec{margin-top:26px}
+  .sec h2{font-family:'Fraunces',serif;font-weight:500;font-size:21px;margin-bottom:12px}
+  .cov{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .cov .c{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;background:var(--paper2)}
+  .cov .c.ran{border-left:3px solid var(--green)} .cov .c.miss{border-left:3px solid var(--slate);color:var(--slate)}
+  .cov .c b{display:block;font-size:13.5px}
+  .cov .c .d{font-size:12px;color:var(--slate);margin-top:2px}
+  .finding{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px;background:#fff}
+  .finding .fh{display:flex;align-items:center;gap:10px}
+  .finding .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .d-fail{background:var(--red)} .d-warn{background:var(--amber)} .d-pass{background:var(--green)} .d-info{background:var(--sky-d)} .d-unavail{background:var(--slate)}
+  .finding .fname{font-weight:600;font-size:15px}
+  .finding .fdetail{margin-top:8px;font-size:14px;color:var(--ink2)}
+  .finding .fmeta{margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--slate)}
+  .finding img.ev{margin-top:12px;max-width:100%;border:1px solid var(--line);border-radius:8px}
+  .actions{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .emailnote{font-size:13px;color:var(--slate)}
+  @media(max-width:720px){.cov{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-in">
+    <a class="logo" href="/"><b>ASSAY</b><span>CHECK</span></a>
+    <a class="back" href="/">&larr; Back to home</a>
+  </div>
+</nav>
+<main>
+  <div class="wrap">
+    <h1>Run a verification</h1>
+    <p class="sub">Drop the documents behind a deal. Assay runs file forensics right here in your browser, then checks registries, sanctions and an AI analyst, and returns one risk report with the evidence attached.</p>
+
+    <div class="panel">
+      <div class="drop" id="drop">
+        <b>Drop files here, or click to choose</b>
+        <span class="hint">PDF or image. Everything for one deal, together.</span>
+        <input type="file" id="fileinput" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/*" style="display:none"/>
+      </div>
+      <div class="filelist" id="filelist"></div>
+      <div class="row">
+        <div class="field">
+          <label for="counterparty">Counterparty or subject (optional)</label>
+          <input type="text" id="counterparty" placeholder="Company or person this is about"/>
+        </div>
+        <div class="field">
+          <label for="email">Your email (optional, for the report)</label>
+          <input type="email" id="email" placeholder="you@example.com"/>
+        </div>
+      </div>
+      <button class="btn btn-sky" id="runbtn" disabled>Run checks</button>
+      <div class="status" id="status"></div>
+      <p class="privacy">Your files are analysed in this browser. Only the extracted facts and findings are sent to Assay for the registry, sanctions and AI checks. Nothing is stored unless you ask for the report by email.</p>
+    </div>
+
+    <div id="report"></div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="/analysis.js"></script>
+<script>
+(function(){
+  if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  var drop = document.getElementById('drop');
+  var fileinput = document.getElementById('fileinput');
+  var filelist = document.getElementById('filelist');
+  var runbtn = document.getElementById('runbtn');
+  var statusEl = document.getElementById('status');
+  var reportEl = document.getElementById('report');
+  var files = [];
+
+  function setStatus(msg, isErr){
+    statusEl.innerHTML = isErr ? '<span class="err"></span>' : '';
+    statusEl.innerHTML = msg;
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  function renderFileList(){
+    filelist.innerHTML = '';
+    files.forEach(function(f, i){
+      var chip = document.createElement('div');
+      chip.className = 'filechip';
+      chip.innerHTML = esc(f.name) + ' <button title="remove" data-i="' + i + '">&times;</button>';
+      chip.querySelector('button').onclick = function(){ files.splice(i,1); renderFileList(); runbtn.disabled = files.length===0; };
+      filelist.appendChild(chip);
+    });
+    runbtn.disabled = files.length === 0;
+  }
+  function addFiles(list){
+    for (var i=0;i<list.length;i++){ files.push(list[i]); }
+    renderFileList();
+  }
+
+  drop.addEventListener('click', function(){ fileinput.click(); });
+  fileinput.addEventListener('change', function(){ addFiles(fileinput.files); fileinput.value=''; });
+  ['dragenter','dragover'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('hover'); }); });
+  ['dragleave','drop'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('hover'); }); });
+  drop.addEventListener('drop', function(e){ if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files); });
+
+  runbtn.addEventListener('click', run);
+
+  async function run(){
+    if (!files.length) return;
+    runbtn.disabled = true;
+    reportEl.style.display = 'none';
+    reportEl.innerHTML = '';
+    var counterparty = document.getElementById('counterparty').value.trim();
+    var email = document.getElementById('email').value.trim();
+    try {
+      setStatus('Analysing files in your browser...');
+      var analyses = [];
+      for (var i=0;i<files.length;i++){
+        setStatus('Analysing ' + files[i].name + ' (' + (i+1) + '/' + files.length + ')...');
+        var a = await window.AssayAnalysis.analyzeFile(files[i]);
+        analyses.push(a);
+      }
+      setStatus('Running registry, sanctions and AI checks...');
+      var payload = buildPayload(analyses, counterparty, email);
+      var worker = await postJson('/api/check', payload);
+      setStatus('Building your report...');
+      var model = buildReportModel(analyses, worker, counterparty, email);
+      renderReport(model);
+      setStatus('');
+      // Store the rendered report so the email link can serve it.
+      if (worker && worker.case_id) {
+        try {
+          await postJson('/api/store-report', { case_id: worker.case_id, report_html: reportEl.innerHTML, submitter_email: email || undefined });
+        } catch(e) { /* storing is best effort */ }
+      }
+    } catch (err) {
+      setStatus('Something went wrong: ' + esc(err && err.message ? err.message : err), true);
+    } finally {
+      runbtn.disabled = files.length === 0;
+    }
+  }
+
+  function buildPayload(analyses, counterparty, email){
+    var docs = [], people = [], companies = [], sigs = [], images = [], claims = {};
+    var textParts = [], jurisdiction = null, metadata = {};
+    analyses.forEach(function(a){
+      (a.files||[]).forEach(function(f){ docs.push(f); });
+      (a.people||[]).forEach(function(p){ people.push(p); });
+      (a.companies||[]).forEach(function(c){ companies.push(c); });
+      (a.metadata && a.metadata.editor_signatures || []).forEach(function(s){ sigs.push(s); });
+      (a.images||[]).forEach(function(im){ images.push(im); });
+      if (a.claims) Object.keys(a.claims).forEach(function(k){ if (a.claims[k] && !claims[k]) claims[k]=a.claims[k]; });
+      if (a.text) textParts.push(a.text);
+      if (a.jurisdiction && !jurisdiction) jurisdiction = a.jurisdiction;
+      if (a.metadata && !metadata.author && a.metadata.author) metadata = a.metadata;
+    });
+    function uniq(arr){ return Array.from(new Set(arr.filter(Boolean))); }
+    return {
+      submitter_email: email || undefined,
+      counterparty_name: counterparty || undefined,
+      documents: docs,
+      extracted: {
+        text: textParts.join('\n\n'),
+        metadata: metadata,
+        people: uniq(people),
+        companies: uniq(companies),
+        jurisdiction: jurisdiction,
+        claims: claims
+      },
+      forensics: {
+        editor_signatures: uniq(sigs),
+        pdf_revised: analyses.some(function(a){ return a.pdf && a.pdf.revised; }),
+        images: images.map(function(im){ return { page: im.page, label: im.label, ela_max: im.ela_max, noise_flag: im.noise_flag, signals: im.signals }; })
+      }
+    };
+  }
+
+  function postJson(url, body){
+    return fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }); });
+  }
+
+  // Merge client-side findings with the worker's findings into one report model.
+  function buildReportModel(analyses, worker, counterparty, email){
+    worker = worker || {};
+    var localFindings = [], coverage = [], images = [], provisionalRouting = 'review', provisionalScore = 0;
+    analyses.forEach(function(a){
+      (a.local_findings||[]).forEach(function(f){ localFindings.push(f); });
+      (a.coverage||[]).forEach(function(c){ coverage.push(c); });
+      (a.images||[]).forEach(function(im){ if (im.evidence_dataurl) images.push(im); });
+      if (typeof a.risk_score === 'number' && a.risk_score > provisionalScore) provisionalScore = a.risk_score;
+      if (a.routing) provisionalRouting = worseRouting(provisionalRouting, a.routing);
+    });
+    var workerFindings = worker.findings || [];
+    var workerCoverage = worker.coverage || [];
+    workerCoverage.forEach(function(c){ coverage.push(c); });
+
+    // Verdict: start from the client's provisional routing, then escalate on hard signals.
+    var routing = provisionalRouting;
+    var sanctionsFail = workerFindings.some(function(f){ return f.status==='fail' && /sanction|ofac|pep|sdn/i.test(f.check||''); });
+    var anyFail = localFindings.concat(workerFindings).some(function(f){ return f.status==='fail'; });
+    if (sanctionsFail) routing = 'escalate';
+    else if (anyFail) routing = worseRouting(routing, 'review');
+    if (worker.llm_analysis && worker.llm_analysis.overall) routing = worseRouting(routing, worker.llm_analysis.overall);
+    var score = Math.min(100, Math.max(provisionalScore, routing==='escalate'?70:(routing==='review'?40:5)));
+
+    var all = localFindings.concat(workerFindings);
+    var order = { fail:0, warn:1, info:2, pass:3, unavailable:4 };
+    all.sort(function(x,y){ return (order[x.status]==null?9:order[x.status]) - (order[y.status]==null?9:order[y.status]); });
+
+    return { routing: routing, score: score, findings: all, coverage: coverage, images: images,
+             counterparty: counterparty, email: email, case_id: worker.case_id || null,
+             llm: worker.llm_analysis || null, adverse: worker.adverse_media || null, sanctions: worker.sanctions || null };
+  }
+
+  function worseRouting(a, b){
+    var rank = { clean:0, review:1, escalate:2 };
+    return (rank[b]==null?0:rank[b]) > (rank[a]==null?0:rank[a]) ? b : a;
+  }
+
+  var ROUTE_LABEL = { clean:'Clear', review:'Review recommended', escalate:'Escalate' };
+  var ROUTE_WHY = {
+    clean:'No serious issues found across the checks that ran. Still a risk assessment, not a guarantee of authenticity.',
+    review:'Some checks raised concerns or could not complete. A person should look before you sign.',
+    escalate:'Something serious surfaced, or a major check could not run. Do not proceed without resolving this.'
+  };
+
+  function renderReport(m){
+    reportEl.style.display = 'block';
+    var html = '';
+    html += '<div class="verdict ' + m.routing + '">';
+    html += '<div class="vlabel">' + esc(ROUTE_LABEL[m.routing] || 'Review recommended') + '</div>';
+    html += '<div class="vscore">RISK ' + m.score + ' / 100' + (m.case_id ? ' &middot; CASE ' + esc(m.case_id) : '') + '</div>';
+    html += '<div class="vwhy">' + esc(ROUTE_WHY[m.routing] || ROUTE_WHY.review) + '</div>';
+    html += '</div>';
+
+    if (m.coverage && m.coverage.length){
+      html += '<div class="sec"><h2>What ran, and what could not</h2><div class="cov">';
+      m.coverage.forEach(function(c){
+        html += '<div class="c ' + (c.ran?'ran':'miss') + '"><b>' + esc(c.layer) + '</b><div class="d">' + esc(c.detail || (c.ran?'Ran':'Could not run')) + '</div></div>';
+      });
+      html += '</div></div>';
+    }
+
+    if (m.findings && m.findings.length){
+      html += '<div class="sec"><h2>Findings, worst first</h2>';
+      m.findings.forEach(function(f){
+        var cls = 'd-' + (f.status==='unavailable'?'unavail':(f.status||'info'));
+        html += '<div class="finding"><div class="fh"><span class="dot ' + cls + '"></span><span class="fname">' + esc(f.check||'Finding') + '</span></div>';
+        if (f.detail) html += '<div class="fdetail">' + esc(f.detail) + '</div>';
+        var meta = [];
+        if (f.source) meta.push('source: ' + f.source);
+        if (f.confidence) meta.push('confidence: ' + f.confidence);
+        if (f.resolution) meta.push('resolve: ' + f.resolution);
+        if (meta.length) html += '<div class="fmeta">' + esc(meta.join('  |  ')) + '</div>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    if (m.images && m.images.length){
+      html += '<div class="sec"><h2>Evidence from inside the files</h2>';
+      m.images.slice(0,8).forEach(function(im){
+        html += '<div class="finding"><div class="fh"><span class="dot d-info"></span><span class="fname">' + esc(im.label || ('Image, page ' + (im.page||'?'))) + '</span></div>';
+        if (im.signals && im.signals.length) html += '<div class="fdetail">' + esc(im.signals.join(', ')) + '</div>';
+        if (im.evidence_dataurl) html += '<img class="ev" src="' + im.evidence_dataurl + '" alt="evidence"/>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    html += '<div class="actions">';
+    html += '<button class="btn btn-ghost" id="dl">Download report</button>';
+    if (m.email) html += '<span class="emailnote">A confirmation link is on its way to ' + esc(m.email) + '. Confirm it and the report is emailed to you.</span>';
+    html += '</div>';
+
+    reportEl.innerHTML = html;
+    var dl = document.getElementById('dl');
+    if (dl) dl.onclick = function(){ downloadReport(m); };
+    reportEl.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function downloadReport(m){
+    var doc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Assay Check report</title>' +
+      '<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">' +
+      '<style>body{font-family:Inter,sans-serif;color:#0f1a16;background:#faf9f5;max-width:820px;margin:32px auto;padding:0 20px;line-height:1.5}' +
+      '.verdict{border-radius:12px;padding:22px;color:#fff;margin-bottom:18px}.verdict.clean{background:#2e7d4f}.verdict.review{background:#b26a00}.verdict.escalate{background:#b3372f}' +
+      '.vlabel{font-family:Fraunces,serif;font-size:26px}.vscore{font-family:JetBrains Mono,monospace;font-size:12px;margin-top:4px;opacity:.9}.vwhy{margin-top:10px;font-size:14px}' +
+      'h2{font-family:Fraunces,serif;font-weight:500;font-size:19px;margin:22px 0 10px}.cov{display:grid;grid-template-columns:1fr 1fr;gap:8px}.c{border:1px solid #e4dfd2;border-radius:8px;padding:9px 11px;font-size:13px}.c.miss{color:#4f5a54}.c b{display:block}.c .d{font-size:12px;color:#4f5a54;margin-top:2px}' +
+      '.finding{border:1px solid #e4dfd2;border-radius:10px;padding:14px;margin-bottom:10px;background:#fff}.fh{display:flex;align-items:center;gap:9px}.dot{width:9px;height:9px;border-radius:50%}.d-fail{background:#b3372f}.d-warn{background:#b26a00}.d-pass{background:#2e7d4f}.d-info{background:#2b7bb0}.d-unavail{background:#4f5a54}.fname{font-weight:600}.fdetail{margin-top:6px;font-size:14px}.fmeta{margin-top:6px;font-family:JetBrains Mono,monospace;font-size:11px;color:#4f5a54}img.ev{margin-top:10px;max-width:100%;border:1px solid #e4dfd2;border-radius:8px}</style>' +
+      '</head><body>' + reportEl.innerHTML + '</body></html>';
+    var blob = new Blob([doc], {type:'text/html'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'assay_report' + (m.case_id ? '_' + m.case_id : '') + '.html';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+})();
+</script>
+</body>
+</html>
